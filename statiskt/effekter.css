@@ -13,12 +13,6 @@
   .knapp:active,.knapp.ghost:active{transform:translateY(3px);transition-duration:.12s}
 }
 
-/* 3. Miniatyren lutar mot muspekaren som ett klistermärke (OSMO 3D Perspective Hover).
-   effekter.js sätter --rx/--ry; utan JS eller med touch händer inget. */
-@media (hover:hover) and (pointer:fine){
-  .vid .thumb{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .45s cubic-bezier(.2,.7,.2,1)}
-}
-
 /* 4. Toppens video glider lite långsammare än sidan (OSMO Global Parallax), bara där webbläsaren kan scroll-drivna animationer */
 @supports (animation-timeline:scroll()){
   @keyframes parallax{to{transform:translateY(-36px)}}

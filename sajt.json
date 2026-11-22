@@ -4,16 +4,33 @@
   "youtube": "https://www.youtube.com/@lillakritan",
   "engelska": "https://www.youtube.com/@TinyCrayonTV",
 
-  "startsida": ["PLOony3KyvjqQ", "PLHSqO1eqAdTM", "PLTWkjKnDYx8M", "PLKwpDHxIkjg0", "PLFd5GnAHiteU", "PLDmKkPfzl1uo"],
-  "filter": ["PLOony3KyvjqQ", "PLHSqO1eqAdTM", "PLTWkjKnDYx8M", "PLFd5GnAHiteU"],
-  "dolda": ["PLDeIXhSmYWl8"],
+  "startsida": ["PLOony3KyvjqQ", "PLHSqO1eqAdTM", "PLKwpDHxIkjg0", "PLFd5GnAHiteU", "mixar", "PLDmKkPfzl1uo"],
+  "filter": ["PLOony3KyvjqQ", "PLHSqO1eqAdTM", "PLKwpDHxIkjg0", "PLFd5GnAHiteU", "PLFevUBNHbNTI", "mixar"],
+  "dolda": ["PLDeIXhSmYWl8", "PLTWkjKnDYx8M"],
 
   "titlar": {
     "PLOony3KyvjqQ": "Vardagssagor för barn – bada, äta och sova",
     "PLHSqO1eqAdTM": "Barnsånger och barnvisor för de minsta",
-    "PLTWkjKnDYx8M": "Godnattsagor för barn att somna till",
     "PLKwpDHxIkjg0": "Bilar, bussar och båtar för barn",
-    "PLFd5GnAHiteU": "Tittut för bebisar och 1-åringar",
-    "PLDmKkPfzl1uo": "Korta klipp för barn 1–4 år"
-  }
+    "PLFd5GnAHiteU": "Tittut för de minsta, 1–2 år",
+    "PLFevUBNHbNTI": "Färgsånger för barn – lär dig färgerna",
+    "PLDmKkPfzl1uo": "Korta klipp för barn 1–4 år",
+    "mixar": "Långa mixar med barnsånger och sagor för barn 1–4 år"
+  },
+
+  "texter": {
+    "PLOony3KyvjqQ": "Bilderböcker i vaxkrita för barn 1–3 år. Ett djur i taget badar, äter, tvättar händerna, klär på sig och leker. Berättaren pratar med djuret, djuret svarar med ljud, och barnet får hjälpa till.",
+    "PLHSqO1eqAdTM": "Egna sånger på svenska för barn 1–4 år. Enkla ord och mycket upprepning gör dem lätta att lära sig. Sjung med, klappa, hoppa och dansa!",
+    "PLKwpDHxIkjg0": "Sånger om bussen, bilen, båten och fler fordon. Sjung med, tuta, räkna och vinka. För barn 1–4 år.",
+    "PLFd5GnAHiteU": "Djuren gömmer sig i skogen och kommer fram igen. Borta … tittut! För barn 1–2 år.",
+    "PLFevUBNHbNTI": "En sång för varje färg: rosa, orange, brunt och fler. Ropa färgen, leta efter något hemma i samma färg och dansa med. För barn 1–4 år.",
+    "PLDmKkPfzl1uo": "Gissa vad kritan ritar, säg hur djuren låter och sjung en bit. Varje klipp är någon minut långt och länkar till hela videon. För barn 1–4 år.",
+    "mixar": "Långa stunder med många sånger, sagor och lekar i följd, från en kvart till en timme. Bra när ni vill titta en längre stund. För barn 1–4 år.",
+    "PLBQQeRqfCtRw": "Kritan ritar ett djur från skogen, streck för streck. Gissa vad det blir i pausen. Sedan blir teckningen levande! För barn 1–4 år.",
+    "PLAp2Qk2oKUJY": "Kritan ritar något från lekplatsen, streck för streck. Gissa vad det blir i pausen och se det gunga, studsa eller gräva. För barn 1–4 år.",
+    "PLAHdE52jsx34": "Kritan ritar ett fordon, streck för streck. Gissa vad det blir i pausen, tuta med och se det köra, flyga eller glida iväg. För barn 1–4 år.",
+    "PLfkKsMGRt6NU": "Kritan ritar ett djur från bondgården, streck för streck. Gissa vad det blir i pausen, säg hur djuret låter och vinka hej då. För barn 1–4 år."
+  },
+
+  "julkalender": { "start": "2026-12-01T05:00:00+01:00", "slut": "2027-01-01T00:00:00+01:00", "titel": "Lilla Kritans julkalender" }
 }

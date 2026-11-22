@@ -78,16 +78,21 @@ const videor = data.videor.map(v => {
 videor.forEach(v => v.sida = `video/${unik(slug(v.namn), v.id)}/`);
 const V = Object.fromEntries(videor.map(v => [v.id, v]));
 const dolda = new Set(S.dolda);
-const teman = data.spellistor.filter(p => !dolda.has(p.id) && p.videor.length).map((p, i) => ({
-  ...p, namn: p.titel.split(' – ')[0].trim(), text: stycken(p.beskrivning),
+const teman = data.spellistor.filter(p => !dolda.has(p.id) && p.videor.length).map(p => ({ ...p, titel: p.titel.replace(/\s*–\s*lilla kritan$/i, '') })).map(p => ({
+  ...p, namn: p.titel.split(' – ')[0].trim(), text: S.texter?.[p.id] ? [S.texter[p.id]] : stycken(p.beskrivning),
   sida: `tema/${unik(slug(p.titel), p.id)}/`, vids: p.videor.map(id => V[id]).filter(Boolean),
 }));
+// Mixar: ingen spellista på YouTube, så kategorin byggs av de långa videorna (12 min och längre).
+const mixar = videor.filter(v => !v.short && v.sekunder >= 12 * 60);
+if (mixar.length) teman.push({ id: 'mixar', titel: 'Mixar – långa stunder', namn: 'Mixar', text: [S.texter?.mixar || 'Långa videor med många sånger och sagor i följd.'], sida: `tema/${unik('mixar', 'mixar')}/`, vids: mixar });
 const T = Object.fromEntries(teman.map(t => [t.id, t]));
 teman.forEach(t => t.vids.forEach(v => v.teman.push(t)));
 const langa = videor.filter(v => !v.short), korta = videor.filter(v => v.short);
 const valda = lista => (lista?.length ? lista.map(id => T[id]).filter(Boolean) : null);
 const startteman = valda(S.startsida) || [...teman].sort((a, b) => b.vids.length - a.vids.length).slice(0, 6);
 [...startteman, ...teman.filter(t => !startteman.includes(t))].forEach((t, i) => { t.farg = PALETT[i % PALETT.length]; });   // huvudtemana får olika färger
+const omslagen = new Set();   // varje tema får en egen omslagsbild, så två kort inte visar samma video
+[...startteman, ...teman.filter(t => !startteman.includes(t))].forEach(t => { t.omslag = t.vids.find(v => !omslagen.has(v.id)) || t.vids[0]; omslagen.add(t.omslag.id); });
 const filterteman = (valda(S.filter) || startteman).filter(t => t.vids.some(v => !v.short));   // "Alla videor" visar inte shorts
 const namnAntal = videor.reduce((m, v) => (m[v.namn] = (m[v.namn] || 0) + 1, m), {});
 const smulor = (...steg) => ({ '@type': 'BreadcrumbList', itemListElement: [['Lilla Kritan', ''], ...steg].map(([name, s], i) => ({ '@type': 'ListItem', position: i + 1, name, item: S.url + s })) });
@@ -123,14 +128,14 @@ const kort = (v, i = 0) => `<a class="vid lyft-${i % 3} in" href="${lank(v.sida)
   <span class="kort-t">${esc(v.namn)}</span>${v.under ? `<span class="kort-k">${esc(v.under)}</span>` : ''}</a>`;
 const kortKort = (v, i = 0) => `<a class="vid kort-short lyft-${i % 3} in" href="${lank(v.sida)}" ${spelData(v)}><span class="thumb"><img src="${bild(v)}" alt="${esc(v.namn)}" loading="lazy" width="270" height="420"></span></a>`;
 const temakort = t => `<a class="tema in" href="${lank(t.sida)}" style="${farger(t)}">
-  <span class="pic"><img src="${bild(t.vids[0])}" alt="" loading="lazy" width="480" height="270"></span>
+  <span class="pic"><img src="${bild(t.omslag)}" alt="" loading="lazy" width="480" height="270"></span>
   <span class="tema-t">${esc(t.namn)}</span><span class="tema-k">${esc(kortare(forsta(t.text[0] || ''), 90))}</span><span class="antal">${t.vids.length} ${t.vids.length === 1 ? 'video' : 'videor'}</span></a>`;
 const rutnat = (vs, klass = 'rutnat') => `<div class="${klass}">${vs.map(klass === 'shorts' ? kortKort : kort).join('')}</div>`;
 
 const PREN = `<a class="knapp pren" href="${S.youtube}?sub_confirmation=1">Prenumerera</a>`;
 
 // TV-läge: alla långa videor i blandad ordning, i helskärm (sajt.js blandar)
-const TV = `<button class="knapp ghost tv-knapp" type="button" data-tv="${langa.map(v => v.id).join(',')}">Spela allt i TV-läge</button>`;
+const TV = `<button class="knapp ghost tv-knapp" type="button" data-tv="${langa.map(v => v.id).join(',')}">Spela alla videor</button>`;
 
 function sida({ sokvag, titel, beskrivning, innehall, ogbild, jsonld, andrad }) {
   const url = S.url + sokvag;
@@ -165,12 +170,12 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
   <nav class="wrap meny-ruta" aria-label="Teman">
     <div>
       <p class="meny-rubrik">Vad vill ni titta på?</p>
-      <ul class="meny-teman">${startteman.map((t, i) => `<li style="--i:${i}"><a href="${lank(t.sida)}" style="${farger(t)}"><span class="pic"><img src="${bild(t.vids[0])}" alt="" loading="lazy" width="480" height="270"></span><span class="namn">${esc(t.namn)}</span><span class="antal">${t.vids.length} ${t.vids.length === 1 ? 'video' : 'videor'}</span></a></li>`).join('')}</ul>
+      <ul class="meny-teman">${startteman.map((t, i) => `<li style="--i:${i}"><a href="${lank(t.sida)}" style="${farger(t)}"><span class="pic"><img src="${bild(t.omslag)}" alt="" loading="lazy" width="480" height="270"></span><span class="namn">${esc(t.namn)}</span><span class="antal">${t.vids.length} ${t.vids.length === 1 ? 'video' : 'videor'}</span></a></li>`).join('')}</ul>
     </div>
     <div>
-      ${teman.length > startteman.length ? `<p class="meny-rubrik">Fler teman</p><ul class="meny-fler">${teman.filter(t => !startteman.includes(t)).map((t, i) => `<li style="--i:${i + startteman.length}"><a href="${lank(t.sida)}">${esc(t.titel)}</a></li>`).join('')}</ul>` : ''}
+      ${teman.length > startteman.length ? `<p class="meny-rubrik">Fler kategorier</p><ul class="meny-fler">${teman.filter(t => !startteman.includes(t)).map((t, i) => `<li style="--i:${i + startteman.length}"><a href="${lank(t.sida)}">${esc(t.titel)}</a></li>`).join('')}</ul>` : ''}
       <p class="meny-rubrik">Mer</p>
-      <ul class="meny-ovrigt"><li>${TV.replace('knapp ghost tv-knapp', 'tv-knapp')}</li><li><a href="${lank('videor/')}">Alla videor</a></li><li><a href="${lank('om/')}">För föräldrar</a></li><li><a href="${S.engelska}">På engelska</a></li></ul>
+      <ul class="meny-ovrigt"><li>${TV.replace('knapp ghost tv-knapp', 'tv-knapp')}</li><li><a href="${lank('videor/')}">Alla videor</a></li><li><a href="${lank('om/')}">För föräldrar</a></li><li><a href="${S.engelska}">På engelska (Tiny Crayon TV)</a></li></ul>
     </div>
   </nav>
 </div>
@@ -186,7 +191,7 @@ ${innehall}
 <dialog class="spelruta" id="spelruta" aria-labelledby="spelruta-t">
   <div class="spelruta-topp"><h2 id="spelruta-t"></h2><form method="dialog"><button class="stang" aria-label="Stäng videon"><span class="ikon" aria-hidden="true"><i></i><i></i><i></i></span></button></form></div>
   <div class="ruta"></div>
-  <p class="knappar"><button class="knapp nasta" type="button">Nästa video</button>${PREN.replace('knapp pren', 'knapp ghost pren')}<a class="knapp ghost om-video" href="">Om videon</a></p>
+  <p class="knappar"><button class="knapp nasta" type="button">Nästa video</button>${PREN.replace('knapp pren', 'knapp ghost pren')}<a class="knapp ghost om-video" href="">Mer om videon</a></p>
 </dialog>
 <script src="${BAS}sajt.js" defer></script>
 <script src="${BAS}effekter.js" defer></script>
@@ -204,12 +209,28 @@ const KLOTTER = `<svg class="klotter sol" viewBox="0 0 120 120" aria-hidden="tru
 <svg class="klotter gnistor" viewBox="0 0 90 90" aria-hidden="true"><path pathLength="1" d="M20 8v24M8 20h24M62 40v16M54 48h16M36 64v18M27 73h18"/></svg>`;
 const FORALDRAR = `<section class="foraldrar in">
   <h2>För föräldrar</h2>
-  <p>Sidan har ingen reklam och inga spårningscookies. Videorna spelas från YouTube först när ni trycker på dem.</p>
+  <p>Här finns ingen reklam och inga spårningscookies. Videorna ligger på YouTube och laddas först när ni trycker på en video.</p>
   <p class="knappar"><a class="knapp ghost" href="${lank('om/')}">Om Lilla Kritan</a><a class="knapp ghost" href="${S.youtube}">YouTube-kanalen</a></p></section>`;
+
+// Julkalendern: nedräkning fram till start, sedan luckorna, borta efter slut. sajt.js byter läge utan ny bygg.
+const JUL = S.julkalender, julLage = !JUL || NU >= +new Date(JUL.slut) ? '' : NU >= +new Date(JUL.start) ? 'pagar' : 'snart';
+const luckor = JUL ? videor.filter(v => v.titel.includes(JUL.titel)).sort((a, b) => (+a.titel.match(/Lucka (\d+)/i)?.[1] || 0) - (+b.titel.match(/Lucka (\d+)/i)?.[1] || 0)) : [];
+const JULSEKTION = julLage && `<section class="jul ${julLage}" data-start="${JUL.start}" data-slut="${JUL.slut}">
+  <svg class="jul-gran" viewBox="0 0 200 240" aria-hidden="true"><path class="g" pathLength="1" d="M100 40 58 104h22l-36 50h26l-42 56h144l-42-56h26l-36-50h22z"/><path class="s" pathLength="1" d="M90 210v22h20v-22"/><path class="k" pathLength="1" d="M66 128q34 14 70-6M52 178q48 18 98-8"/><path class="t" pathLength="1" d="M100 6l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z"/></svg>
+  <h2>Lilla Kritans julkalender</h2>
+  <div class="jul-snart">
+    <p class="under">En ny lucka varje morgon från 1 december till julafton. Första luckan öppnas om</p>
+    <p class="nedrakning"><span><b data-d>–</b> <i>dagar</i></span><span><b data-h>–</b> <i>timmar</i></span><span><b data-m>–</b> <i>minuter</i></span></p>
+  </div>
+  <div class="jul-pagar">
+    <p class="under">En ny lucka varje morgon fram till julafton.</p>
+    ${luckor.length ? rutnat(luckor, luckor.every(v => v.short) ? 'shorts' : 'rutnat') : '<p>Första luckan öppnas snart.</p>'}
+  </div>
+</section>`;
 
 sidor.push(sida({
   sokvag: '', titel: 'Barnsånger, sagor och lekar för barn 1–4 år | Lilla Kritan', andrad: videor.map(v => v.publicerad).sort().at(-1),
-  beskrivning: 'Barnsånger, sagor och lekar för barn 1–4 år: sjung med, lek tittut, gissa teckningen och somna till en godnattsaga. Egna sånger på svenska.',
+  beskrivning: 'Tecknade barnsånger och sagor på svenska för barn 1–4 år. Sjung med, lek tittut och gissa vad kritan ritar. Egna sånger, ingen reklam på sidan.',
   ogbild: senast.id,
   jsonld: { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebSite', name: 'Lilla Kritan', url: S.url, inLanguage: 'sv' },
@@ -218,24 +239,25 @@ sidor.push(sida({
 <section class="hjalte">
   <div>
     <h1>Barnsånger och sagor för <span class="understruken">de minsta${streck()}</span></h1>
-    <p class="ingress">Sjung med, lek tittut, gissa vad kritan ritar och somna till en godnattsaga. För barn ungefär 1–4 år.</p>
-    <p class="knappar"><a class="knapp spela-knapp" href="${lank(senast.sida)}" ${spelData(senast)}>Spela nya avsnittet</a>${TV}</p>
+    <p class="ingress">Tecknade sånger och sagor på svenska för barn 1–4 år. Sjung med, lek tittut och gissa vad kritan ritar.</p>
+    <p class="knappar"><a class="knapp spela-knapp" href="${lank(senast.sida)}" ${spelData(senast)}>Spela senaste videon</a></p>
   </div>
   <div class="hjalte-video">${KLOTTER}${kort(senast, 1).replace('loading="lazy"', 'fetchpriority="high"')}</div>
 </section>
+${JULSEKTION}
 <section>
-  <h2>Vad behöver ni just nu?</h2>
-  <p class="under">Välj vad ni vill titta på, så visar vi videorna som passar.</p>
+  <h2>Kategorier</h2>
+  <p class="under">Välj en kategori för att se alla videor i den.</p>
   <div class="teman">${startteman.map(temakort).join('')}</div>
 </section>
-<section>
-  <h2>Nya videor</h2>
+<section class="med-tv">
+  <h2>Nya videor</h2>${TV}
   <p class="under">Nyast först. <a href="${lank('videor/')}">Se alla videor</a></p>
   ${rutnat(langa.slice(0, 6))}
 </section>
 ${korta.length ? `<section class="band">
   <h2>Korta klipp</h2>
-  <p class="under">Gissa vad kritan ritar, lek tittut och dansa en stund. <a href="${lank('korta-klipp/')}">Se alla korta klipp</a></p>
+  <p class="under">Klipp på någon minut: gissa vad kritan ritar, lek tittut och dansa. <a href="${lank('korta-klipp/')}">Se alla korta klipp</a></p>
   ${rutnat(korta.slice(0, 6), 'shorts')}
 </section>` : ''}
 ${FORALDRAR}`,
@@ -243,15 +265,14 @@ ${FORALDRAR}`,
 
 sidor.push(sida({
   sokvag: 'videor/', andrad: langa[0]?.publicerad, titel: 'Alla videor – Lilla Kritan', beskrivning: `Alla ${langa.length} videor från Lilla Kritan: barnsånger, sagor och berättelser för barn 1–4 år, nyast först.`,
-  innehall: `<section><h1>Alla videor</h1><p class="under">Nyast först. Välj ett tema för att se bara det.</p>
-  <p class="knappar">${TV}</p>
+  innehall: `<section class="med-tv"><h1>Alla videor</h1>${TV}<p class="under">Nyast först. Tryck på en kategori för att bara visa de videorna.</p>
   <div class="chips" role="group" aria-label="Visa tema"><button aria-pressed="true" data-tema="">Alla</button>${filterteman.map(t => `<button aria-pressed="false" data-tema="${t.id}" style="${farger(t)}">${esc(t.namn)}</button>`).join('')}</div>
   ${rutnat(langa)}</section>`,
 }));
 
 sidor.push(sida({
-  sokvag: 'korta-klipp/', andrad: korta[0]?.publicerad, titel: 'Korta klipp – Lilla Kritan', beskrivning: 'Korta klipp för de minsta: gissa vad kritan ritar, lek tittut och dansa en stund.',
-  innehall: `<section><h1>Korta klipp</h1><p class="under">Gissa vad kritan ritar, lek tittut och dansa en stund.</p>${rutnat(korta, 'shorts')}</section>`,
+  sokvag: 'korta-klipp/', andrad: korta[0]?.publicerad, titel: 'Korta klipp – Lilla Kritan', beskrivning: 'Korta klipp för barn 1–4 år: gissa vad kritan ritar, lek tittut och dansa.',
+  innehall: `<section><h1>Korta klipp</h1><p class="under">Klipp på någon minut: gissa vad kritan ritar, lek tittut och dansa.</p>${rutnat(korta, 'shorts')}</section>`,
 }));
 
 for (const t of teman) {
@@ -263,7 +284,7 @@ for (const t of teman) {
       mainEntity: { '@type': 'ItemList', itemListElement: t.vids.map((v, i) => ({ '@type': 'ListItem', position: i + 1, name: v.namn, url: S.url + v.sida })) } }, smulor([t.titel, t.sida])] },
     innehall: `<section class="temahuvud" style="${farger(t)}"><h1>${esc(t.titel)}</h1>${t.text.map(p => `<p class="ingress">${esc(p)}</p>`).join('')}</section>
   <section>${rutnat(t.vids, allaKorta ? 'shorts' : 'rutnat')}</section>
-  ${andra.length ? `<section><h2>Fler teman</h2><div class="teman">${andra.map(temakort).join('')}</div></section>` : ''}`,
+  ${andra.length ? `<section><h2>Fler kategorier</h2><div class="teman">${andra.map(temakort).join('')}</div></section>` : ''}`,
   }));
 }
 
@@ -308,14 +329,14 @@ sidor.push(sida({
   sokvag: 'om/', titel: 'Om Lilla Kritan – för föräldrar', beskrivning: 'Lilla Kritan gör tecknade barnsånger och sagor på svenska för barn 1–4 år. Om kanalen och den här sidan.',
   innehall: `<section class="om"><h1>Om Lilla Kritan</h1>
   <p class="ingress">Lilla Kritan gör tecknade barnsånger och sagor på svenska för barn ungefär 1–4 år.</p>
-  <p>Här finns sånger att sjunga med i, vardagsberättelser, godnattsagor, tittut och korta klipp där kritan ritar och barnet gissar. Sångerna är egna, med enkla texter som är lätta att lära sig.</p>
-  <h2>Den här sidan</h2>
-  <p>Sidan har ingen reklam och inga spårningscookies. Videorna ligger på YouTube och laddas först när du trycker på en video.</p>
+  <p>Här finns sånger att sjunga med i, vardagsberättelser, tittut och korta klipp där kritan ritar och barnet gissar vad det blir. Sångerna är egna, med enkla ord som är lätta att lära sig.</p>
+  <h2>Om sidan</h2>
+  <p>Här finns ingen reklam och inga spårningscookies. Videorna ligger på YouTube och laddas först när du trycker på en video.</p>
   <p><a class="knapp" href="${S.youtube}">Lilla Kritan på YouTube</a></p></section>`,
 }));
 
 const sid404 = sida({ sokvag: '404.html', titel: 'Sidan finns inte – Lilla Kritan', beskrivning: 'Sidan finns inte.',
-  innehall: `<section class="om"><h1>Oj, den sidan finns inte</h1><p class="ingress">Kritan har kanske suddat ut den. Prova någon av de här i stället.</p><div class="teman">${startteman.map(temakort).join('')}</div></section>` });
+  innehall: `<section class="om"><h1>Oj, den sidan finns inte</h1><p class="ingress">Kanske har kritan suddat ut den. Välj en kategori här nedanför i stället.</p><div class="teman">${startteman.map(temakort).join('')}</div></section>` });
 
 // ---------- skriv ----------
 await fs.rm(UT, { recursive: true, force: true });

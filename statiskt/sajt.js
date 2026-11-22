@@ -77,3 +77,21 @@ tv.addEventListener('close', () => {
   tv.querySelector('.ruta').replaceChildren();
   if (document.fullscreenElement) document.exitFullscreen();
 });
+
+// Julkalendern: räknar ner till första luckan, visar luckorna i december och tas bort efter slutdatum (utan ny bygg).
+const jul = document.querySelector('.jul');
+if (jul) {
+  const start = Date.parse(jul.dataset.start), slut = Date.parse(jul.dataset.slut);
+  const ord = (n, en, fler) => n === 1 ? en : fler;
+  const satt = (sel, n, en, fler) => { const b = jul.querySelector(sel); b.textContent = n; b.nextElementSibling.textContent = ord(n, en, fler); };
+  const tick = () => {
+    const nu = Date.now();
+    if (nu >= slut) { jul.remove(); return; }
+    jul.classList.toggle('pagar', nu >= start); jul.classList.toggle('snart', nu < start);
+    if (nu >= start) return;
+    const m = Math.ceil((start - nu) / 6e4);
+    satt('[data-d]', Math.floor(m / 1440), 'dag', 'dagar'); satt('[data-h]', Math.floor(m % 1440 / 60), 'timme', 'timmar'); satt('[data-m]', m % 60, 'minut', 'minuter');
+    setTimeout(tick, 15e3);
+  };
+  tick();
+}
