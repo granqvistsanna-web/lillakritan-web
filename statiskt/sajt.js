@@ -1,4 +1,4 @@
-// Meny, filter, mjukt in vid scroll och spelaren. Inga bibliotek. (Klassen .js sätts i <head>.)
+// Meny, filter och spelaren. Inga bibliotek. (Klassen .js sätts i <head>.)
 
 const knapp = document.querySelector('.menyknapp'), meny = document.getElementById('meny'), etikett = knapp.querySelector('b');
 const bakom = document.querySelectorAll('main, footer, .hoppa');
@@ -19,10 +19,6 @@ document.querySelectorAll('.chips').forEach(chips => chips.addEventListener('cli
   const t = b.dataset.tema;
   document.querySelectorAll('.rutnat .vid').forEach(v => { v.hidden = t && !v.dataset.teman.split(' ').includes(t); });
 }));
-
-// mjukt in, en gång
-const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('syns'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' });
-document.querySelectorAll('.in').forEach((el, i) => { el.style.transitionDelay = (i % 3) * 70 + 'ms'; io.observe(el); });
 
 // YouTube laddas först när man trycker (ingen cookie innan)
 const youtube = (id, titel) => {

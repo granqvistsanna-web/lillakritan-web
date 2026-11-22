@@ -123,11 +123,11 @@ const streck = () => { const y = k => (4 + ((streckNr * 7 + k * 3) % 5)).toFixed
 const navlank = (href, txt, c) => `<a href="${href}" style="--c:${c}">${txt}${streck()}</a>`;
 
 const spelData = v => `data-id="${v.id}" data-namn="${esc(v.namn)}"${v.short ? ' data-short' : ''}`;
-const kort = (v, i = 0) => `<a class="vid lyft-${i % 3} in" href="${lank(v.sida)}" ${spelData(v)} data-teman="${v.teman.map(t => t.id).join(' ')}">
+const kort = (v, i = 0) => `<a class="vid" href="${lank(v.sida)}" ${spelData(v)} data-teman="${v.teman.map(t => t.id).join(' ')}">
   ${nytt(v) ? '<span class="ny">Nytt!</span>' : ''}<span class="thumb"><img src="${bild(v)}" alt="" loading="lazy" width="480" height="270"><span class="spela" aria-hidden="true"></span></span>
   <span class="kort-t">${esc(v.namn)}</span>${v.under ? `<span class="kort-k">${esc(v.under)}</span>` : ''}</a>`;
-const kortKort = (v, i = 0) => `<a class="vid kort-short lyft-${i % 3} in" href="${lank(v.sida)}" ${spelData(v)}><span class="thumb"><img src="${bild(v)}" alt="${esc(v.namn)}" loading="lazy" width="270" height="420"></span></a>`;
-const temakort = t => `<a class="tema in" href="${lank(t.sida)}" style="${farger(t)}">
+const kortKort = (v, i = 0) => `<a class="vid kort-short" href="${lank(v.sida)}" ${spelData(v)}><span class="thumb"><img src="${bild(v)}" alt="${esc(v.namn)}" loading="lazy" width="270" height="420"></span></a>`;
+const temakort = t => `<a class="tema" href="${lank(t.sida)}" style="${farger(t)}">
   <span class="pic"><img src="${bild(t.omslag)}" alt="" loading="lazy" width="480" height="270"></span>
   <span class="tema-t">${esc(t.namn)}</span><span class="tema-k">${esc(kortare(forsta(t.text[0] || ''), 90))}</span><span class="antal">${t.vids.length} ${t.vids.length === 1 ? 'video' : 'videor'}</span></a>`;
 const rutnat = (vs, klass = 'rutnat') => `<div class="${klass}">${vs.map(klass === 'shorts' ? kortKort : kort).join('')}</div>`;
@@ -203,11 +203,9 @@ ${innehall}
 // ---------- sidor ----------
 const sidor = [];
 const senast = langa[0];
-// Kritan ritar en sol, ett moln och tre gnistor runt toppens video (ritas fram en gång, se stil.css)
-const KLOTTER = `<svg class="klotter sol" viewBox="0 0 120 120" aria-hidden="true"><path pathLength="1" d="M60 36c13 0 24 11 24 24s-11 24-24 24-24-11-24-24 10-23 23-24"/><path pathLength="1" d="M60 8v14M60 98v14M8 60h14M98 60h14M23 23l10 10M87 87l10 10M97 23 87 33M33 87l-10 10"/></svg>
-<svg class="klotter moln" viewBox="0 0 170 90" aria-hidden="true"><path pathLength="1" d="M30 74c-16 0-22-20-8-28-2-16 18-26 30-16 6-18 34-20 42-2 10-10 30-4 30 12 18-2 26 22 10 32-4 2-8 2-12 2H30z"/></svg>
-<svg class="klotter gnistor" viewBox="0 0 90 90" aria-hidden="true"><path pathLength="1" d="M20 8v24M8 20h24M62 40v16M54 48h16M36 64v18M27 73h18"/></svg>`;
-const FORALDRAR = `<section class="foraldrar in">
+// Kritan ritar en sol vid toppens video (ritas fram en gång, se stil.css)
+const KLOTTER = `<svg class="klotter sol" viewBox="0 0 120 120" aria-hidden="true"><path pathLength="1" d="M60 36c13 0 24 11 24 24s-11 24-24 24-24-11-24-24 10-23 23-24"/><path pathLength="1" d="M60 8v14M60 98v14M8 60h14M98 60h14M23 23l10 10M87 87l10 10M97 23 87 33M33 87l-10 10"/></svg>`;
+const FORALDRAR = `<section class="foraldrar">
   <h2>För föräldrar</h2>
   <p>Här finns ingen reklam och inga spårningscookies. Videorna ligger på YouTube och laddas först när ni trycker på en video.</p>
   <p class="knappar"><a class="knapp ghost" href="${lank('om/')}">Om Lilla Kritan</a><a class="knapp ghost" href="${S.youtube}">YouTube-kanalen</a></p></section>`;

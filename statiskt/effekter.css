@@ -6,19 +6,6 @@
 .understruken .streck path{animation:rita-streck .9s .35s cubic-bezier(.45,.05,.25,1) both}
 .temahuvud h1::after{transform-origin:left;animation:rita-linje .8s .25s cubic-bezier(.45,.05,.25,1) both}
 
-/* 2. Knappen lutar och studsar lite (OSMO Tilting Bouncing Button), bara med mus */
-@media (hover:hover) and (pointer:fine){
-  .knapp{transition:transform .55s cubic-bezier(.34,1.56,.64,1),box-shadow .15s}
-  .knapp:hover,.knapp.ghost:hover{transform:translateY(-1px) rotate(-2deg)}
-  .knapp:active,.knapp.ghost:active{transform:translateY(3px);transition-duration:.12s}
-}
-
-/* 4. Toppens video glider lite långsammare än sidan (OSMO Global Parallax), bara där webbläsaren kan scroll-drivna animationer */
-@supports (animation-timeline:scroll()){
-  @keyframes parallax{to{transform:translateY(-36px)}}
-  .hjalte-video{animation:parallax linear both;animation-timeline:scroll();animation-range:0 90vh}
-}
-
 /* 5. Spelrutan visar en kokande kritboll medan YouTube laddar, sen tonar videon in (OSMO Loaders + Stop Motion) */
 .fx .spelruta .ruta,.fx div.spelare{position:relative}
 .fx .spelruta .ruta::before,.fx div.spelare::before{content:"Videon laddas";position:absolute;inset:0;display:grid;place-items:center;padding-top:110px;
@@ -34,6 +21,5 @@
 }
 
 @media (prefers-reduced-motion:reduce){
-  .hjalte-video,.vid .thumb{transform:none!important}
   .fx .spelruta iframe,.fx div.spelare iframe{opacity:1}
 }
