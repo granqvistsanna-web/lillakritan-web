@@ -28,9 +28,9 @@ jobs:
         with:
           node-version: 22
       - name: Hämta från YouTube och bygg
-        run: node bygg.mjs
+        run: node bygg.mjs && node bygg.mjs sajt.en.json   # svenska först (tömmer docs/), sedan engelska i docs/en/
         env:
-          YT_API_KEY: ${{ secrets.YT_API_KEY }}   # saknas den byggs sajten från data/youtube.json
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}   # en nyckel läser båda kanalerna; saknas den byggs sajterna från data/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

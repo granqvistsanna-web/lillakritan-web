@@ -8,6 +8,15 @@ Webbplatsen för YouTube-kanalen Lilla Kritan. Statiska sidor som byggs om varje
 - **Teman = spellistorna på YouTube.** Ny spellista → ny temasida. Spellistans beskrivning blir texten på sidan, så skriv den som föräldrar söker.
 - GitHub Action (`.github/workflows/bygg.yml`) bygger och publicerar varje natt, vid push och när man trycker **Run workflow** under Actions.
 
+## Engelska sajten (Tiny Crayon TV)
+
+Samma bygge gör den engelska sajten på `lillakritan.se/en/` från kanalen `@TinyCrayonTV`:
+
+- `sajt.en.json` är dess `sajt.json` (kanal, spellistor på startsidan, titlar och texter).
+- `sprak.mjs` har alla texter på sidorna, en tabell per språk (`sv`, `en`). Ny text på sajten skrivs där, på båda språken.
+- Samma `YT_API_KEY` läser båda kanalerna. Ingen ny nyckel behövs.
+- Data sparas i `data/youtube.en.json`. Sidorna heter `videos/`, `short-clips/`, `category/…` och `about/`.
+
 ## sajt.json
 
 | Fält | Vad |
@@ -30,9 +39,11 @@ Utan nyckel byggs sajten från `data/youtube.json` (senast sparade data).
 ## Bygga lokalt
 
 ```bash
-node bygg.mjs
+node bygg.mjs && node bygg.mjs sajt.en.json
 ```
 
 ```bash
-YT_API_KEY=din-nyckel node bygg.mjs
+YT_API_KEY=din-nyckel node bygg.mjs && YT_API_KEY=din-nyckel node bygg.mjs sajt.en.json
 ```
+
+Den svenska byggs alltid först: den tömmer `docs/`, och den engelska lägger sig i `docs/en/`.

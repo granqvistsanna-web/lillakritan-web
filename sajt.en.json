@@ -1,0 +1,35 @@
+{
+  "sprak": "en",
+  "url": "https://lillakritan.se/en/",
+  "kanal": "@TinyCrayonTV",
+  "youtube": "https://www.youtube.com/@TinyCrayonTV",
+  "syskon": { "sprak": "sv", "url": "https://lillakritan.se/" },
+
+  "startsida": ["PLVVs0kZ3VNxE", "PLYCwSh7L-trg", "PLPsFI_zVqWXQ", "PLFYryNyZISIU", "mixar", "PLAjIFWqWfxf8"],
+  "filter": ["PLVVs0kZ3VNxE", "PLYCwSh7L-trg", "PLfQ0TgKk-cRo", "PLPsFI_zVqWXQ", "PLFYryNyZISIU", "PLA6bFvAOSKG0", "mixar"],
+  "dolda": ["PLAtyA6z0kkKA"],
+
+  "titlar": {
+    "PLVVs0kZ3VNxE": "Little Animal Stories for Toddlers – Bath Time, Meals and Bedtime",
+    "PLYCwSh7L-trg": "Kids Songs and Toddler Songs to Sing Along",
+    "PLPsFI_zVqWXQ": "Car, Bus and Boat Songs for Toddlers",
+    "PLfQ0TgKk-cRo": "Color Songs for Toddlers – Learn Colors",
+    "PLFYryNyZISIU": "Learn the Seasons for Toddlers – Seasons in the Book",
+    "PLA6bFvAOSKG0": "Christmas Stories for Toddlers",
+    "PLTI8C5ExsbJM": "Bedtime Stories for Toddlers",
+    "PLAjIFWqWfxf8": "Short Clips for Toddlers",
+    "mixar": "Long Mixes of Songs and Stories for Toddlers"
+  },
+
+  "texter": {
+    "PLVVs0kZ3VNxE": "Slow paced crayon picture books for toddlers. One little animal at a time takes a bath, eats breakfast, brushes teeth, gets dressed and goes to bed. The storyteller talks with the animal, the animal answers with sounds, and your child gets to help.",
+    "PLYCwSh7L-trg": "Happy sing-along songs for toddlers, all our own. Simple words, lots of repetition and pauses to shout, count, toot, wave and dance along.",
+    "PLPsFI_zVqWXQ": "Songs about cars, buses, trucks, tractors and boats for little vehicle fans. Toot along, shout stop and wave as they drive away.",
+    "PLfQ0TgKk-cRo": "Learn colors with songs! In every color song, a friend drives a vehicle in one color and looks for things that are the same color. Shout the color in the echo and look for something at home too.",
+    "PLFYryNyZISIU": "Spring, summer, fall and winter in the crayon's pop-up book. The animals help the flowers grow, build a sandcastle, pick apples and build a snowman, and your child learns the seasons along the way.",
+    "PLA6bFvAOSKG0": "Cozy Christmas stories for toddlers. The animals bake gingerbread, go sledding, build a snowman and find presents in the snow.",
+    "PLTI8C5ExsbJM": "Stories for the end of the day. The little animals get ready for bed, find the teddy and say good night.",
+    "PLAjIFWqWfxf8": "Clips of under a minute from the stories. Help the animals look, say the words and laugh along.",
+    "mixar": "Long videos with many songs and stories in a row, from 20 minutes to an hour. Good when you want to watch a little longer."
+  }
+}

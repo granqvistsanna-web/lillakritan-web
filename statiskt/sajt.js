@@ -1,9 +1,9 @@
-// Meny, filter och spelaren. Inga bibliotek. (Klassen .js sätts i <head>.)
+// Meny, filter och spelaren. Inga bibliotek. (Klassen .js och texterna i ORD sätts i <head>.)
 
 const knapp = document.querySelector('.menyknapp'), meny = document.getElementById('meny'), etikett = knapp.querySelector('b');
 const bakom = document.querySelectorAll('main, footer, .hoppa');
 const visaMeny = oppen => {
-  knapp.setAttribute('aria-expanded', oppen); etikett.textContent = oppen ? 'Stäng' : 'Meny';
+  knapp.setAttribute('aria-expanded', oppen); etikett.textContent = oppen ? ORD.stang : ORD.meny;
   meny.hidden = !oppen; document.body.classList.toggle('meny-oppen', oppen);
   bakom.forEach(el => { el.inert = oppen; });   // Tab stannar i menyn
   if (oppen) meny.querySelector('a').focus();
@@ -31,7 +31,7 @@ const youtube = (id, titel) => {
 // videosidan: knappen blir spelaren
 document.querySelectorAll('button.spelare').forEach(b => b.addEventListener('click', () => {
   const ruta = document.createElement('div'); ruta.className = 'spelare';
-  ruta.append(youtube(b.dataset.id, b.getAttribute('aria-label').replace(/^Spela /, '')));
+  ruta.append(youtube(b.dataset.id, b.getAttribute('aria-label').slice(ORD.spela.length)));
   b.replaceWith(ruta);
 }, { once: true }));
 
@@ -63,7 +63,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-tv]'); if (!b) return;
   const ids = b.dataset.tv.split(',');
   for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
-  const f = youtube(ids[0], 'Lilla Kritan i TV-läge');
+  const f = youtube(ids[0], ORD.tvTitel);
   f.src += `&playlist=${ids.slice(1).join(',')}&loop=1`;
   tv.querySelector('.ruta').replaceChildren(f);
   tv.showModal();
@@ -86,7 +86,7 @@ if (jul) {
     jul.classList.toggle('pagar', nu >= start); jul.classList.toggle('snart', nu < start);
     if (nu >= start) return;
     const m = Math.ceil((start - nu) / 6e4);
-    satt('[data-d]', Math.floor(m / 1440), 'dag', 'dagar'); satt('[data-h]', Math.floor(m % 1440 / 60), 'timme', 'timmar'); satt('[data-m]', m % 60, 'minut', 'minuter');
+    satt('[data-d]', Math.floor(m / 1440), ORD.dag, ORD.dagar); satt('[data-h]', Math.floor(m % 1440 / 60), ORD.timme, ORD.timmar); satt('[data-m]', m % 60, ORD.minut, ORD.minuter);
     setTimeout(tick, 15e3);
   };
   tick();
