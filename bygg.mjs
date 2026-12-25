@@ -79,7 +79,7 @@ const unik = (s, id, sort = '') => { let u = s || id.toLowerCase(); if (anvanda.
 
 const videor = data.videor.map(v => {
   // En emoji mitt i undertiteln skiljer två led åt på YouTube ("Kaninen har kalas 🐰 Lär dig alfabetet"): här blir den ett tankstreck.
-  const delar = L.titeldelar(v.titel).map((p, i) => utanEmoji(i ? p.replace(MELLANEMOJI, ' – ') : p)).filter(p => p && !/^(lilla kritan|tiny crayon tv)$/i.test(p));
+  const delar = L.titeldelar(v.titel).map((p, i) => utanEmoji(i ? p.replace(/(^|\s)#\S+/g, '').trim().replace(MELLANEMOJI, ' – ') : p)).filter(p => p && !/^(lilla kritan|tiny crayon tv)$/i.test(p));
   const ratt = delar[0] || utanEmoji(v.titel);   // adressen görs av det här namnet, så att gamla länkar håller
   return { ...v, ratt, namn: ratt.replace(/(^|\s)#\S+/g, '').trim() || ratt, under: delar.slice(1).join(' – '), text: stycken(v.beskrivning), teman: [] };
 });
