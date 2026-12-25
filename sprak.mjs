@@ -75,7 +75,9 @@ export default {
 
     // video: emojin i titeln blir ett ord efter frågan i "ritar"
     ritar: 'Vad ritar kritan',
-    svar: { '🐿': 'ekorren', '🦔': 'igelkotten', '🐝': 'biet', '🦉': 'ugglan', '🐭': 'musen', '🐸': 'grodan', '🐖': 'grisen', '⚽': 'bollen', '☀': 'solen', '🚗': 'bilen', '🐄': 'kon', '⛵': 'båten' },
+    svar: { '🐿': 'ekorren', '🦔': 'igelkotten', '🐝': 'biet', '🦉': 'ugglan', '🐭': 'musen', '🐸': 'grodan', '🐖': 'grisen', '⚽': 'bollen', '☀': 'solen', '🚗': 'bilen', '🐄': 'kon', '⛵': 'båten',
+      '🍦': 'glassen', '⛄': 'snögubben', '🚜': 'traktorn', '🐶': 'hunden', '⚖': 'gungbrädan', '🚲': 'cykeln', '🐱': 'katten', '🪏': 'spaden', '✈': 'flygplanet', '🦆': 'ankan',
+      '🏖': 'sandlådan', '🐔': 'hönan', '🪣': 'hinken', '🚂': 'tåget', '🐴': 'hästen', '🛝': 'rutschkanan', '🚒': 'brandbilen', '🐑': 'fåret', '🌳': 'gungan', '🚌': 'bussen' },
     kort: ' (kort)',
     videoBesk: (namn, under) => `${namn} – ${under || 'en video från Lilla Kritan'} för barn 1–4 år.`,
     spelasFran: 'Videon spelas från YouTube när du trycker på den.',

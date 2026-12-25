@@ -27,6 +27,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: cwebp, krymper klippens bilder (utan den används YouTubes stora)
+        run: sudo apt-get install -y -qq webp || true
       - name: Hämta från YouTube och bygg
         run: node bygg.mjs && node bygg.mjs sajt.en.json   # svenska först (tömmer docs/), sedan engelska i docs/en/
         env:

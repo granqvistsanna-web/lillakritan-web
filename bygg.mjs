@@ -4,6 +4,7 @@
 //   node bygg.mjs sajt.en.json   engelska sajten (Tiny Crayon TV) i docs/en/; "sprak" väljer texter i sprak.mjs. Kör den svenska först, den tömmer docs/.
 // Inga beroenden. Teman = kanalens spellistor; sajt.json väljer bara vilka som syns var.
 import fs from 'node:fs/promises';
+import { execFile } from 'node:child_process';
 import SPRAK from './sprak.mjs';
 
 const S = JSON.parse(await fs.readFile(process.argv[2] || 'sajt.json', 'utf8'));
@@ -84,14 +85,34 @@ const videor = data.videor.map(v => {
   return { ...v, ratt, namn: ratt.replace(/(^|\s)#\S+/g, '').trim() || ratt, under: delar.slice(1).join(' – '), text: stycken(v.beskrivning), teman: [] };
 });
 videor.forEach(v => v.sida = `${L.vagar.video}${unik(slug(v.ratt), v.id)}/`);
+// Miniatyrer: sparas i .bilder/ (cache) och kopieras in sist, så att sidan inte hämtar något från Google.
+// Sidorna visar WebP (en tredjedel så tung som JPEG), delningsbilden (og:image) är JPEG. Finns ingen WebP visas JPEG.
+// Stående klipp finns bara i 1080×1920 hos YouTube (upp till 450 kB även som WebP), så cwebp krymper dem till 540 px bredd.
+// Saknas cwebp (brew install webp / apt install webp) används YouTubes stora WebP.
+await fs.mkdir('.bilder', { recursive: true });
+const finns = fil => fs.access(fil).then(() => true, () => false);
+const hamtaBild = async (fil, adresser) => {
+  if (await finns(fil)) return true;
+  for (const a of adresser) { const r = await fetch(`https://i.ytimg.com/${a}`).catch(() => ({})); if (r.ok) { await fs.writeFile(fil, Buffer.from(await r.arrayBuffer())); return true; } }
+  return false;
+};
+const krymp = (fran, till) => new Promise(klar => execFile('cwebp', ['-quiet', '-resize', '540', '0', '-q', '70', fran, '-o', till], fel => klar(!fel)));
+await Promise.all(videor.map(async v => {
+  const namn = v.short ? ['oardefault', 'hqdefault'] : ['maxresdefault', 'hqdefault'];   // oardefault = stående 1080×1920
+  const cache = `.bilder/${v.id}${v.short ? '-staende' : ''}`, liten = cache + '-540.webp';   // eget namn: gamla liggande short-bilder i cachen används inte
+  v.jpg = cache + '.jpg';
+  const harJpg = await hamtaBild(v.jpg, namn.map(n => `vi/${v.id}/${n}.jpg`));
+  v.webp = v.short && harJpg && (await finns(liten) || await krymp(v.jpg, liten)) ? liten
+    : await hamtaBild(cache + '.webp', [`vi_webp/${v.id}/${namn[0]}.webp`]) && cache + '.webp';
+}));
 const V = Object.fromEntries(videor.map(v => [v.id, v]));
-const dolda = new Set(S.dolda);
+const dolda = new Set([...(S.dolda || []), S.mixar]);
 const teman = data.spellistor.filter(p => !dolda.has(p.id) && p.videor.length).map(p => ({ ...p, titel: utanEmoji(p.titel).replace(/\s*–\s*lilla kritan$/i, '') })).map(p => ({
   ...p, namn: p.titel.split(' – ')[0].trim(), text: S.texter?.[p.id] ? [S.texter[p.id]] : stycken(p.beskrivning),
   sida: `${L.vagar.tema}${unik(slug(p.titel), p.id, 'tema/')}/`, vids: p.videor.map(id => V[id]).filter(Boolean),
 }));
-// Mixar: ingen spellista på YouTube, så kategorin byggs av de långa videorna (12 min och längre).
-const mixar = videor.filter(v => !v.short && v.sekunder >= 12 * 60);
+// Mixar: spellistan S.mixar om sajten har en (den visas då inte som egen kategori), annars de långa videorna (12 min och längre).
+const mixar = data.spellistor.find(p => p.id === S.mixar)?.videor.map(id => V[id]).filter(Boolean) || videor.filter(v => !v.short && v.sekunder >= 12 * 60);
 if (mixar.length) teman.push({ id: 'mixar', titel: L.mixarTitel, namn: L.mixarNamn, text: [S.texter?.mixar || L.mixarText], sida: `${L.vagar.tema}${unik(L.vagar.mixar, 'mixar', 'tema/')}/`, vids: mixar });
 const T = Object.fromEntries(teman.map(t => [t.id, t]));
 teman.forEach(t => t.vids.forEach(v => v.teman.push(t)));
@@ -104,10 +125,12 @@ const omslagen = new Set();   // varje tema får en egen omslagsbild, så två k
 const filterteman = (valda(S.filter) || startteman).filter(t => t.vids.some(v => !v.short));   // "Alla videor" visar inte shorts
 const namnAntal = videor.reduce((m, v) => (m[v.namn] = (m[v.namn] || 0) + 1, m), {});
 const smulor = (...steg) => ({ '@type': 'BreadcrumbList', itemListElement: [[L.namn, ''], ...steg].map(([name, s], i) => ({ '@type': 'ListItem', position: i + 1, name, item: S.url + s })) });
-const nytt = v => NU - new Date(v.publicerad) < 14 * 864e5;
+// "Nytt!" på de tre senaste videorna, om de är yngre än två veckor. (Alla under två veckor blev alla, med nya videor varje dag.)
+const nya = new Set(langa.slice(0, 3).filter(v => NU - new Date(v.publicerad) < 14 * 864e5));
+const nytt = v => nya.has(v);
 
 // ---------- bitar ----------
-const bild = v => `${BAS}bilder/${v.id}.jpg`;
+const bild = v => `${BAS}bilder/${v.id}.${v.webp ? 'webp' : 'jpg'}`;
 const lank = s => BAS + s;
 const VERS = { L: ['M14 -168 Q10 -80 14 -4 Q48 -9 84 -2', 86], I: ['M18 -170 Q22 -84 18 0', 36], A: ['M2 0 Q26 -88 48 -172 Q72 -86 96 0 M24 -60 Q50 -66 76 -58', 98],
   K: ['M14 -170 Q11 -84 16 0 M88 -168 Q52 -122 20 -82 Q56 -40 92 0', 94], R: ['M14 0 Q12 -86 14 -170 Q90 -178 90 -126 Q88 -86 20 -86 Q58 -44 92 0', 96],
@@ -303,17 +326,21 @@ for (const t of teman) {
 
 // "Vad ritar kritan?" heter lika på YouTube; emojin är det enda som skiljer dem, så den blir ett ord i titeln.
 // Högst 60 tecken: namn (+ svar) (+ undertitel) | kanalens namn. Faller tillbaka på kortare delar.
+// Delar flera videor namn ("Borsta tänderna med kaninen", vanlig och jul) går namn + undertitel före kanalens namn, så att sidorna inte får samma titel.
 const MARKE = ` | ${L.namn}`;
 const titelDel = (v, extra = '') => {
   const svar = v.namn.startsWith(L.ritar) && Object.entries(L.svar).find(([e]) => v.titel.includes(e))?.[1];
   const huvud = v.namn + (svar ? ' ' + svar : '') + extra;
-  for (const t of [v.under && `${huvud} – ${v.under}`, !svar && namnAntal[v.namn] > 1 && v.under && v.under + extra, huvud]) if (t && t.length + MARKE.length <= 60) return t + MARKE;
+  const delat = !svar && namnAntal[v.namn] > 1 && v.under;
+  for (const t of [v.under && `${huvud} – ${v.under}${MARKE}`, delat && `${huvud} – ${v.under}`, delat && v.under + extra + MARKE, huvud + MARKE]) if (t && t.length <= 60) return t;
   return huvud.length <= 60 ? huvud : kortare(huvud, 60);
 };
 // Fortfarande lika (långt klipp och kort klipp om samma sak)? Då får det korta tillägget L.kort.
 const forst = Object.fromEntries(videor.map(v => [v.id, titelDel(v)]));
 const antalTitlar = Object.values(forst).reduce((m, t) => (m[t] = (m[t] || 0) + 1, m), {});
 const videotitel = v => antalTitlar[forst[v.id]] > 1 && v.short ? titelDel(v, L.kort) : forst[v.id];
+const sammaTitel = Object.entries(Object.groupBy(videor, videotitel)).filter(([, vs]) => vs.length > 1);
+if (sammaTitel.length) console.warn('Samma sidtitel på flera videor (saknas ett svar i sprak.mjs?):\n' + sammaTitel.map(([t, vs]) => `  ${t}: ${vs.map(v => v.titel).join(' / ')}`).join('\n'));
 for (const v of videor) {
   const tema = v.teman[0], mer = (tema ? tema.vids : v.short ? korta : langa).filter(x => x !== v && x.short === v.short).slice(0, 3);
   const besk = v.text.join(' ') || L.videoBesk(v.namn, v.under);
@@ -357,6 +384,11 @@ for (const [sokvag, html] of sidor) {
   await fs.mkdir(`${UT}/${sokvag}`, { recursive: true });
   await fs.writeFile(`${UT}/${sokvag}index.html`, html);
 }
+// Flyttade sidor (sajt.json "flyttade"): den gamla adressen skickar vidare till den nya.
+for (const [fran, till] of Object.entries(S.flyttade || {})) {
+  await fs.mkdir(`${UT}/${fran}`, { recursive: true });
+  await fs.writeFile(`${UT}/${fran}index.html`, `<!doctype html><html lang="${L.lang}"><meta charset="utf-8"><title>${L.namn}</title><link rel="canonical" href="${S.url}${till}"><meta http-equiv="refresh" content="0;url=${lank(till)}"><a href="${lank(till)}">${S.url}${till}</a></html>\n`);
+}
 await fs.writeFile(`${UT}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sidor.map(([s, , d]) => `<url><loc>${S.url}${s}</loc>${d ? `<lastmod>${d.slice(0, 10)}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
 // 404.html, robots.txt och CNAME hör till domänens rot (GitHub Pages visar bara rotens 404). En sajt i en undermapp lägger bara till sin sitemap i rotens robots.txt.
 if (BAS === '/') {
@@ -369,18 +401,8 @@ if (BAS === '/') {
   if (rot !== null && !rot.includes(rad)) await fs.appendFile('docs/robots.txt', rad + '\n');
 }
 
-// miniatyrer: sparas i .bilder/ (cache) och kopieras in, så att sidan inte hämtar något från Google
-await fs.mkdir('.bilder', { recursive: true });
 await fs.mkdir(`${UT}/bilder`, { recursive: true });
-await Promise.all(videor.map(async v => {
-  const fil = `.bilder/${v.id}${v.short ? '-staende' : ''}.jpg`;   // eget namn: gamla liggande short-bilder i cachen används inte
-  try { await fs.access(fil); } catch {
-    for (const namn of v.short ? ['oardefault', 'hqdefault'] : ['maxresdefault', 'hqdefault']) {   // oardefault = stående 1080×1920
-      const r = await fetch(`https://i.ytimg.com/vi/${v.id}/${namn}.jpg`);
-      if (r.ok) { await fs.writeFile(fil, Buffer.from(await r.arrayBuffer())); break; }
-    }
-  }
-  await fs.copyFile(fil, `${UT}/bilder/${v.id}.jpg`).catch(() => console.warn('ingen bild:', v.id));
-}));
+await Promise.all(videor.flatMap(v => [[v.jpg, 'jpg'], ...(v.webp ? [[v.webp, 'webp']] : [])].map(([fil, typ]) =>
+  fs.copyFile(fil, `${UT}/bilder/${v.id}.${typ}`).catch(() => console.warn('ingen bild:', v.id)))));
 
 console.log(`${sidor.length} sidor, ${langa.length} videor, ${korta.length} korta klipp, ${teman.length} teman (data: ${data.hamtad})`);
