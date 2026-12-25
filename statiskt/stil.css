@@ -38,7 +38,7 @@ main section>h2+.under{margin-top:0}
 
 /* logotyp: kokar som kritan i filmerna (Stop Motion, CSS steps) */
 .logo{display:block;height:100%;width:auto;overflow:visible}
-.logo-kant{filter:drop-shadow(0 3px 4px rgba(31,90,74,.22))}
+.logo-kant{filter:drop-shadow(0 3px 4px rgba(43,39,35,.2))}
 @keyframes koka{0%{filter:url(#vax)}33%{filter:url(#vax2)}66%{filter:url(#vax3)}}
 .koka{animation:koka .75s step-end 5}
 .hem:hover .koka,.hem:focus-visible .koka{animation-iteration-count:infinite}

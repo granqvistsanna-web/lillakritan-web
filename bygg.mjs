@@ -55,8 +55,9 @@ async function hamta(key) {
 // ---------- text ----------
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const utanEmoji = s => s.replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\uFE0F\u200D]/gu, '').replace(/\s+/g, ' ').trim();
+const MELLANEMOJI = /(?<=\S)\s*[\p{Extended_Pictographic}\uFE0F\u200D]+\s*(?=\S)/gu;
 const slug = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const stycken = t => t.split(/\n\s*\n/).map(p => p.split('\n').filter(r => !/https?:\/\/|^\s*#|^\s*\d{1,2}:\d\d/.test(r)).join(' ').replace(/(^|\s)#\S+/g, '').trim()).filter(Boolean);
+const stycken = t => t.split(/\n\s*\n/).map(p => p.split('\n').filter(r => !/https?:\/\/|^\s*#|^\s*\d{1,2}:\d\d/.test(r)).join(' ').replace(/(^|\s)#\S+/g, '').trim()).filter(p => p && !/^(kapitel|chapters)\s*:?$/i.test(p));
 const kortare = (t, n = 155) => {
   if (t.length <= n) return t;
   const bit = t.slice(0, n), slut = Math.max(bit.lastIndexOf('. '), bit.lastIndexOf('! '), bit.lastIndexOf('? '), /[.!?]$/.test(bit) ? n - 1 : -1);
@@ -77,13 +78,15 @@ const anvanda = new Set();
 const unik = (s, id, sort = '') => { let u = s || id.toLowerCase(); if (anvanda.has(sort + u)) u += '-' + id.slice(-4).toLowerCase(); anvanda.add(sort + u); return u; };
 
 const videor = data.videor.map(v => {
-  const delar = L.titeldelar(v.titel).map(utanEmoji).filter(p => p && !/^(lilla kritan|tiny crayon tv)$/i.test(p));
-  return { ...v, namn: delar[0] || utanEmoji(v.titel), under: delar.slice(1).join(' – '), text: stycken(v.beskrivning), teman: [] };
+  // En emoji mitt i undertiteln skiljer två led åt på YouTube ("Kaninen har kalas 🐰 Lär dig alfabetet"): här blir den ett tankstreck.
+  const delar = L.titeldelar(v.titel).map((p, i) => utanEmoji(i ? p.replace(MELLANEMOJI, ' – ') : p)).filter(p => p && !/^(lilla kritan|tiny crayon tv)$/i.test(p));
+  const ratt = delar[0] || utanEmoji(v.titel);   // adressen görs av det här namnet, så att gamla länkar håller
+  return { ...v, ratt, namn: ratt.replace(/(^|\s)#\S+/g, '').trim() || ratt, under: delar.slice(1).join(' – '), text: stycken(v.beskrivning), teman: [] };
 });
-videor.forEach(v => v.sida = `${L.vagar.video}${unik(slug(v.namn), v.id)}/`);
+videor.forEach(v => v.sida = `${L.vagar.video}${unik(slug(v.ratt), v.id)}/`);
 const V = Object.fromEntries(videor.map(v => [v.id, v]));
 const dolda = new Set(S.dolda);
-const teman = data.spellistor.filter(p => !dolda.has(p.id) && p.videor.length).map(p => ({ ...p, titel: p.titel.replace(/\s*–\s*lilla kritan$/i, '') })).map(p => ({
+const teman = data.spellistor.filter(p => !dolda.has(p.id) && p.videor.length).map(p => ({ ...p, titel: utanEmoji(p.titel).replace(/\s*–\s*lilla kritan$/i, '') })).map(p => ({
   ...p, namn: p.titel.split(' – ')[0].trim(), text: S.texter?.[p.id] ? [S.texter[p.id]] : stycken(p.beskrivning),
   sida: `${L.vagar.tema}${unik(slug(p.titel), p.id, 'tema/')}/`, vids: p.videor.map(id => V[id]).filter(Boolean),
 }));
@@ -111,17 +114,20 @@ const VERS = { L: ['M14 -168 Q10 -80 14 -4 Q48 -9 84 -2', 86], I: ['M18 -170 Q22
   T: ['M2 -164 Q50 -172 98 -167 M50 -168 Q47 -84 52 0', 100], N: ['M14 0 Q12 -86 14 -170 Q50 -84 86 0 Q83 -86 88 -170', 102],
   Y: ['M4 -170 Q28 -122 50 -86 Q72 -122 96 -170 M50 -86 Q48 -40 51 0', 100], C: ['M90 -150 Q70 -174 46 -170 Q6 -160 6 -86 Q6 -6 50 -2 Q76 0 92 -22', 96],
   O: ['M50 -170 Q4 -168 6 -86 Q8 -2 50 -2 Q94 -2 94 -86 Q94 -170 50 -168', 100] };
-// Logotypen ur introna (avsnitt/*/intro/index.html): handtextade versaler i röd krita med vit kant.
+// Logotypen som på YouTube-bannern (sångintro v2 i Lilla-kritan: produktion/youtube/sang-intro-v2): gräddvita versaler i krita
+// med röd kant, mörkröd kant nedåt och ljus kant uppåt, och den röda kritan efter namnet.
 const logo = (() => {
-  let x = 0, n = 0, kant = '', farg = '';
+  let x = 0, n = 0; const lager = ['', '', '', '', ''];
   for (const ch of L.logoOrd) {
     if (ch === ' ') { x += 50; continue; }
     const [d, b] = VERS[ch], pos = `translate(${x} ${(n % 2) * -6}) rotate(${(n % 3 - 1) * 2.2} 50 -85)`;
-    kant += `<path transform="${pos}" d="${d}" stroke="#fff" stroke-width="46"/>`;
-    farg += `<path transform="${pos}" d="${d}" stroke="#EC7252" stroke-width="30"/>`;
+    [['#873333', 54, ' translate(5 13)'], ['#ec8378', 54, ' translate(-2 -3)'], ['#e2402f', 54, ''], ['#fbe6d2', 30, ''], ['#fff7e6', 30, '']]
+      .forEach(([c, w, tr], i) => { lager[i] += `<path transform="${pos}${tr}" d="${d}" stroke="${c}" stroke-width="${w}"/>`; });
     x += b + 22; n++;
   }
-  return `<svg class="logo" viewBox="-30 -205 ${x + 38} 240" role="img" aria-label="${L.namn}"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g class="logo-kant">${kant}</g><g class="koka" filter="url(#vax)">${farg}</g></g></svg>`;
+  const kropp = 'M-330 -80Q-350 -80 -350 -60V60Q-350 80 -330 80H190L360 18Q384 0 360 -18L190 -80Z';
+  const krita = `<g class="logo-krita" transform="translate(${x + 52} 32) rotate(118) scale(.36 .5) translate(-372 0)"><path d="${kropp}" fill="#fff" stroke="#fff" stroke-width="44" stroke-linejoin="round"/><path d="${kropp}" fill="#e2402f"/><path d="M-250 -80H130V80H-250Z" fill="#f7e7bd"/><path d="M-205 -80Q-191 0 -205 80M85 -80Q99 0 85 80" fill="none" stroke="#e2402f" stroke-width="18"/></g>`;
+  return `<svg class="logo" viewBox="-32 -208 ${x + 170} 250" role="img" aria-label="${L.namn}"><g class="logo-kant"><g fill="none" stroke-linecap="round" stroke-linejoin="round">${lager.slice(0, 4).join('')}<g class="koka" filter="url(#vax)">${lager[4]}</g></g>${krita}</g></svg>`;
 })();
 const vaxFilter = (id, a, b) => `<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="${a}" result="korn"/><feColorMatrix in="korn" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -6 0 0 0 4.2" result="tand"/><feComposite in="SourceGraphic" in2="tand" operator="in" result="fyll"/><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="${b}" result="kant"/><feDisplacementMap in="fyll" in2="kant" scale="3" xChannelSelector="R" yChannelSelector="G"/></filter>`;
 let streckNr = 0;
@@ -157,12 +163,12 @@ function sida({ sokvag, titel, beskrivning, innehall, ogbild, jsonld, andrad }) 
 <link rel="alternate" hreflang="${L.lang}" href="${S.url}"><link rel="alternate" hreflang="${S.syskon.sprak}" href="${S.syskon.url}">` : ''}
 <meta property="og:type" content="website"><meta property="og:site_name" content="${L.namn}"><meta property="og:locale" content="${L.ogLocale}">
 <meta property="og:title" content="${esc(titel)}"><meta property="og:description" content="${esc(kortare(beskrivning))}"><meta property="og:url" content="${url}">
-${ogbild ? `<meta property="og:image" content="${S.url}bilder/${ogbild}.jpg"><meta property="og:image:alt" content="${esc(titel)}"><meta name="twitter:card" content="summary_large_image">` : ''}
+${(ogbild ||= langa[0]?.id) ? `<meta property="og:image" content="${S.url}bilder/${ogbild}.jpg"><meta property="og:image:alt" content="${esc(titel)}"><meta name="twitter:card" content="summary_large_image">` : ''}
 <link rel="preload" href="${BAS}typsnitt/fredoka-600-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${BAS}stil.css">
 <link rel="stylesheet" href="${BAS}effekter.css">
 <script>document.documentElement.classList.add('js');window.ORD=${JSON.stringify(L.js).replace(/</g, '\\u003c')}</script>
-<link rel="icon" href="${BAS}ikon.svg" type="image/svg+xml">
+<link rel="icon" href="${BAS}ikon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${BAS}apple-touch-icon.png">
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
 <body>
