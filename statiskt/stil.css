@@ -194,6 +194,7 @@ body.meny-oppen .topp{position:fixed;top:0;left:0;right:0;border-image:linear-gr
 .om{max-width:720px;padding-top:30px}
 .om h1{margin-bottom:22px}
 .om h2{margin-top:40px}
+.om ul{margin:0 0 16px;padding-left:1.2em;display:grid;gap:8px}
 
 /* spelrutan: korten spelar på samma sida */
 .spelruta{width:min(960px,100% - 32px);max-width:none;max-height:calc(100% - 32px);padding:14px 16px 18px;border:0;border-radius:24px;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
@@ -236,7 +237,10 @@ html:not(.js) [data-tv]{display:none}
 .fot .liten{color:#b3a99c}
 @media (prefers-color-scheme:dark){.fot{--fot:#141210}}
 .fot .logo{height:30px;margin-bottom:10px}
-.fot ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px 26px;align-items:start}
+.fot-lankar{display:flex;flex-wrap:wrap;gap:28px 72px}
+.fot-rubrik{font:500 15px Fredoka,sans-serif;color:#b3a99c;margin:0 0 12px;letter-spacing:.02em}
+.fot ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.fot li a{display:inline-block;padding:3px 0}
 .fot a{text-decoration:none}
 .fot a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
 .fot .liten{grid-column:1/-1;margin:0}

@@ -221,7 +221,10 @@ ${innehall}
 </main>
 <footer class="fot wrap">
   <div>${logo}<p>${L.sidfot}</p></div>
-  <ul><li><a href="${S.youtube}?sub_confirmation=1">${L.prenumereraYoutube}</a></li>${S.syskon ? `<li><a href="${S.syskon.url}" hreflang="${S.syskon.sprak}">${L.syskonSidfot}</a></li>` : ''}<li><a href="${lank(L.vagar.om)}">${L.om}</a></li></ul>
+  <nav class="fot-lankar" aria-label="${L.sidfotMeny}">
+    <div><p class="fot-rubrik">${L.kategorier}</p><ul>${startteman.filter(t => t.namn.toLowerCase() !== L.kortaKlipp.toLowerCase()).map(t => `<li><a href="${lank(t.sida)}">${esc(t.namn)}</a></li>`).join('')}</ul></div>
+    <div><p class="fot-rubrik">${L.mer}</p><ul><li><a href="${lank(L.vagar.videor)}">${L.allaVideor}</a></li><li><a href="${lank(L.vagar.korta)}">${L.kortaKlipp}</a></li><li><a href="${lank(L.vagar.om)}">${L.om}</a></li>${S.kontakt ? `<li><a href="${lank(L.vagar.om)}#kontakt">${L.kontakt}</a></li>` : ''}${S.syskon ? `<li><a href="${S.syskon.url}" hreflang="${S.syskon.sprak}">${L.syskonSidfot}</a></li>` : ''}<li><a href="${S.youtube}?sub_confirmation=1">${L.prenumereraYoutube}</a></li></ul></div>
+  </nav>
   <p class="liten">© ${ar} ${L.namn}. ${L.ingenReklam}</p>
 </footer>
 <dialog class="tv" id="tv" aria-label="${L.tvLage}"><div class="ruta"></div><form method="dialog"><button class="stang" aria-label="${L.stangTv}"><span class="ikon" aria-hidden="true"><i></i><i></i><i></i></span></button></form></dialog>
@@ -369,6 +372,13 @@ sidor.push(sida({
   innehall: `<section class="om"><h1>${L.om}</h1>
   <p class="ingress">${L.omIngress}</p>
   <p>${L.omText}</p>
+  <h2>${L.omAlder}</h2>
+  <ul>${L.omAlderPunkter.map(p => `<li>${p}</li>`).join('')}</ul>
+  <p>${L.omAlderTips}</p>
+  <h2>${L.omVem}</h2>
+  <p>${L.omVemText}${S.syskon ? ` <a href="${S.syskon.url}" hreflang="${S.syskon.sprak}">${L.omSyskon}</a>` : ''}</p>${S.kontakt ? `
+  <h2 id="kontakt">${L.kontakt}</h2>
+  <p>${L.kontaktText} <a href="mailto:${S.kontakt}">${S.kontakt}</a>.</p>` : ''}
   <h2>${L.omSidan}</h2>
   <p>${L.omSidanText}</p>
   <p><a class="knapp" href="${S.youtube}">${L.paYoutube}</a></p></section>`,
