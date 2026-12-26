@@ -62,7 +62,7 @@ const utanEmoji = s => s.replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\
 const MELLANEMOJI = /(?<=\S)\s*[\p{Extended_Pictographic}\uFE0F\u200D]+\s*(?=\S)/gu;
 const TRANS = { ...(sprak === 'de' && { ä: 'ae', ö: 'oe', ü: 'ue' }), ß: 'ss', ł: 'l' };   // det som NFD inte delar upp rätt
 const slug = s => s.toLowerCase().replace(/[äöüßł]/g, c => TRANS[c] || c).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const stycken = t => t.split(/\n\s*\n/).map(p => p.split('\n').filter(r => !/https?:\/\/|^\s*#|^\s*\d{1,2}:\d\d/.test(r)).join(' ').replace(/(^|\s)#\S+/g, '').trim()).filter(p => p && !/^(kapitel|chapters)\s*:?$/i.test(p));
+const stycken = t => t.split(/\n\s*\n/).map(p => p.split('\n').filter(r => !/https?:\/\/|lillakritan\.se|^\s*#|^\s*\d{1,2}:\d\d/.test(r)).join(' ').replace(/(^|\s)#\S+/g, '').trim()).filter(p => p && !/^(kapitel|chapters)\s*:?$/i.test(p));
 const kortare = (t, n = 155) => {
   if (t.length <= n) return t;
   const bit = t.slice(0, n), slut = Math.max(bit.lastIndexOf('. '), bit.lastIndexOf('! '), bit.lastIndexOf('? '), /[.!?]$/.test(bit) ? n - 1 : -1);
@@ -130,6 +130,9 @@ const omslagen = new Set();   // varje tema får en egen omslagsbild, så två k
 [...startteman, ...teman.filter(t => !startteman.includes(t))].forEach(t => { t.omslag = t.vids.find(v => !omslagen.has(v.id)) || t.vids[0]; omslagen.add(t.omslag.id); });
 const filterteman = (valda(S.filter) || startteman).filter(t => t.vids.some(v => !v.short));   // "Alla videor" visar inte shorts
 const namnAntal = videor.reduce((m, v) => (m[v.namn] = (m[v.namn] || 0) + 1, m), {});
+// Kanalen som en sak med eget id, så att sökmotorer och AI-tjänster ser att alla sidor hör till samma kanal.
+const KANAL_ID = { '@type': 'Organization', '@id': S.url + '#kanal', name: L.namn };
+const KANAL = { ...KANAL_ID, url: S.url, description: L.omIngress, logo: S.url + 'apple-touch-icon.png', sameAs: [S.youtube], founder: { '@type': 'Person', name: 'Sanna Granqvist' }, ...(S.kontakt && { email: S.kontakt }) };
 const smulor = (...steg) => ({ '@type': 'BreadcrumbList', itemListElement: [[L.namn, ''], ...steg].map(([name, s], i) => ({ '@type': 'ListItem', position: i + 1, name, item: S.url + s })) });
 // "Nytt!" på de tre senaste videorna, om de är yngre än två veckor. (Alla under två veckor blev alla, med nya videor varje dag.)
 const nya = new Set(langa.slice(0, 3).filter(v => NU - new Date(v.publicerad) < 14 * 864e5));
@@ -223,7 +226,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
     <div>
       ${teman.length > startteman.length ? `<p class="meny-rubrik">${L.flerKategorier}</p><ul class="meny-fler">${teman.filter(t => !startteman.includes(t)).map((t, i) => `<li style="--i:${i + startteman.length}"><a href="${lank(t.sida)}">${esc(t.titel)}</a></li>`).join('')}</ul>` : ''}
       <p class="meny-rubrik">${L.mer}</p>
-      <ul class="meny-ovrigt"><li>${TV.replace('knapp ghost tv-knapp', 'tv-knapp')}</li><li><a href="${lank(L.vagar.videor)}">${L.allaVideor}</a></li><li><a href="${lank(L.vagar.om)}">${L.foraldrar}</a></li>${syskonLi}</ul>
+      <ul class="meny-ovrigt"><li>${TV.replace('knapp ghost tv-knapp', 'tv-knapp')}</li><li><a href="${lank(L.vagar.videor)}">${L.allaVideor}</a></li><li><a href="${lank(L.vagar.om)}">${L.foraldrar}</a></li>${L.fragor ? `<li><a href="${lank(L.vagar.fragor)}">${L.fragor.lank}</a></li>` : ''}${syskonLi}</ul>
     </div>
   </nav>
 </div>
@@ -234,7 +237,7 @@ ${innehall}
   <div>${logo}<p>${L.sidfot}</p></div>
   <nav class="fot-lankar" aria-label="${L.sidfotMeny}">
     <div><p class="fot-rubrik">${L.kategorier}</p><ul>${startteman.filter(t => t.namn.toLowerCase() !== L.kortaKlipp.toLowerCase()).map(t => `<li><a href="${lank(t.sida)}">${esc(t.namn)}</a></li>`).join('')}</ul></div>
-    <div><p class="fot-rubrik">${L.mer}</p><ul><li><a href="${lank(L.vagar.videor)}">${L.allaVideor}</a></li>${korta.length ? `<li><a href="${lank(L.vagar.korta)}">${L.kortaKlipp}</a></li>` : ''}<li><a href="${lank(L.vagar.om)}">${L.om}</a></li>${S.kontakt ? `<li><a href="${lank(L.vagar.om)}#kontakt">${L.kontakt}</a></li>` : ''}${syskonLi}<li><a href="${S.youtube}?sub_confirmation=1">${L.prenumereraYoutube}</a></li></ul></div>
+    <div><p class="fot-rubrik">${L.mer}</p><ul><li><a href="${lank(L.vagar.videor)}">${L.allaVideor}</a></li>${korta.length ? `<li><a href="${lank(L.vagar.korta)}">${L.kortaKlipp}</a></li>` : ''}<li><a href="${lank(L.vagar.om)}">${L.om}</a></li>${L.fragor ? `<li><a href="${lank(L.vagar.fragor)}">${L.fragor.lank}</a></li>` : ''}${S.kontakt ? `<li><a href="${lank(L.vagar.om)}#kontakt">${L.kontakt}</a></li>` : ''}${syskonLi}<li><a href="${S.youtube}?sub_confirmation=1">${L.prenumereraYoutube}</a></li></ul></div>
   </nav>
   <p class="liten">© ${ar} ${L.namn}. ${L.ingenReklam}</p>
 </footer>
@@ -259,7 +262,7 @@ const KLOTTER = `<svg class="klotter sol" viewBox="0 0 120 120" aria-hidden="tru
 const FORALDRAR = `<section class="foraldrar">
   <h2>${L.foraldrar}</h2>
   <p>${L.foraldrarText}</p>
-  <p class="knappar"><a class="knapp ghost" href="${lank(L.vagar.om)}">${L.om}</a><a class="knapp ghost" href="${S.youtube}">${L.youtubeKanalen}</a></p></section>`;
+  <p class="knappar"><a class="knapp ghost" href="${lank(L.vagar.om)}">${L.om}</a>${L.fragor ? `<a class="knapp ghost" href="${lank(L.vagar.fragor)}">${L.fragor.lank}</a>` : ''}<a class="knapp ghost" href="${S.youtube}">${L.youtubeKanalen}</a></p></section>`;
 
 // Julkalendern: nedräkning fram till start, sedan luckorna, borta efter slut. sajt.js byter läge utan ny bygg.
 const JUL = S.julkalender, julLage = !JUL || NU >= +new Date(JUL.slut) ? '' : NU >= +new Date(JUL.start) ? 'pagar' : 'snart';
@@ -283,8 +286,7 @@ sidor.push(sida({
   beskrivning: L.startBesk,
   ogbild: senast.id,
   jsonld: { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'WebSite', name: L.namn, url: S.url, inLanguage: L.lang },
-    { '@type': 'Organization', name: L.namn, url: S.url, logo: S.url + 'ikon.svg', sameAs: [S.youtube] }] },
+    { '@type': 'WebSite', name: L.namn, url: S.url, inLanguage: L.lang, publisher: KANAL_ID }, KANAL] },
   innehall: `
 <section class="hjalte">
   <div>
@@ -362,7 +364,7 @@ for (const v of videor) {
     sokvag: v.sida, andrad: v.publicerad, titel: videotitel(v), beskrivning: besk, ogbild: v.id,
     jsonld: { '@context': 'https://schema.org', '@graph': [smulor(...(tema ? [[tema.titel, tema.sida]] : []), [v.namn, v.sida]), { '@type': 'VideoObject', name: v.namn, description: kortare(besk, 500),
       thumbnailUrl: [`${S.url}bilder/${v.id}.jpg`], uploadDate: v.publicerad, duration: `PT${Math.floor(v.sekunder / 60)}M${v.sekunder % 60}S`,
-      embedUrl: `https://www.youtube-nocookie.com/embed/${v.id}`, contentUrl: `https://www.youtube.com/watch?v=${v.id}`, inLanguage: L.lang, isFamilyFriendly: true }] },
+      embedUrl: `https://www.youtube-nocookie.com/embed/${v.id}`, contentUrl: `https://www.youtube.com/watch?v=${v.id}`, inLanguage: L.lang, isFamilyFriendly: true, publisher: KANAL_ID }] },
     innehall: `<article class="videosida${v.short ? ' ar-short' : ''}">
   <div class="spelare-ruta"><button class="spelare" data-id="${v.id}" aria-label="${L.js.spela}${esc(v.namn)}"><img src="${bild(v)}" alt="" width="1280" height="720" fetchpriority="high"><span class="spela stor" aria-hidden="true"></span></button>
   <p class="liten">${L.spelasFran}</p></div>
@@ -380,6 +382,7 @@ ${mer.length ? `<section><h2>${tema ? L.merFran(esc(tema.namn)) : L.flerVideor}<
 
 sidor.push(sida({
   sokvag: L.vagar.om, titel: L.omTitel, beskrivning: L.omBesk,
+  jsonld: { '@context': 'https://schema.org', '@graph': [{ '@type': 'AboutPage', url: S.url + L.vagar.om, inLanguage: L.lang, mainEntity: KANAL_ID }, KANAL, smulor([L.om, L.vagar.om])] },
   innehall: `<section class="om"><h1>${L.om}</h1>
   <p class="ingress">${L.omIngress}</p>
   <p>${L.omText}</p>
@@ -395,6 +398,15 @@ sidor.push(sida({
   <h2>${L.omSidan}</h2>
   <p>${L.omSidanText}</p>
   <p><a class="knapp" href="${S.youtube}">${L.paYoutube}</a></p></section>`,
+}));
+
+// Frågor och svar finns på de språk som har L.fragor i sprak.mjs. En video som tagits bort från kanalen försvinner bara ur svaret.
+if (L.fragor) sidor.push(sida({
+  sokvag: L.vagar.fragor, titel: L.fragor.titel, beskrivning: L.fragor.besk,
+  jsonld: { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', name: L.fragor.lank, url: S.url + L.vagar.fragor, inLanguage: L.lang, about: KANAL_ID }, KANAL, smulor([L.fragor.lank, L.vagar.fragor])] },
+  innehall: `<section class="om"><h1>${L.fragor.lank}</h1><p class="ingress">${L.fragor.ingress}</p>
+  ${L.fragor.lista.map(({ f, s, v = [] }) => { const vs = v.map(id => V[id]).filter(Boolean); if (vs.length < v.length) console.warn('Video saknas i frågan:', f);
+    return `<h2>${f}</h2><p>${typeof s === 'function' ? s(langa.length) : s}</p>${vs.length ? rutnat(vs) : ''}`; }).join('\n  ')}</section>`,
 }));
 
 const sid404 = sida({ sokvag: '404.html', titel: L.finnsInteTitel, beskrivning: L.finnsInteBesk,

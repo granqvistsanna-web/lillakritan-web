@@ -17,7 +17,7 @@ export default {
     // språk och namn
     lang: 'sv', ogLocale: 'sv_SE', datumSprak: 'sv-SE',
     namn: 'Lilla Kritan', logoOrd: 'LILLA KRITAN',
-    vagar: { videor: 'videor/', korta: 'korta-klipp/', om: 'om/', tema: 'tema/', video: 'video/', mixar: 'mixar' },   // adresserna på sajten
+    vagar: { videor: 'videor/', korta: 'korta-klipp/', om: 'om/', fragor: 'fragor/', tema: 'tema/', video: 'video/', mixar: 'mixar' },   // adresserna på sajten
 
     // text och data till sidor
     titeldelar: t => t.split('|'),   // YouTube-titeln: namn | undertitel | kanal
@@ -121,6 +121,25 @@ export default {
     omSidanText: 'Här finns ingen reklam och inga spårningscookies. Videorna ligger på YouTube och laddas först när du trycker på en video.',
     paYoutube: 'Lilla Kritan på YouTube',
 
+    // frågor och svar: hela svar som går att citera för sig (Google, ChatGPT m.fl.). v = videor som visas under svaret
+    fragor: {
+      lank: 'Frågor och svar',
+      titel: 'Frågor och svar för föräldrar | Lilla Kritan',
+      besk: 'Vad är Lilla Kritan, vilken ålder passar det för och vilka videor handlar om pottan, tandborstning, läkarbesök, läggning, färger och bokstäver?',
+      ingress: 'Korta svar om Lilla Kritan, och vilka videor som passar när ni övar på något hemma.',
+      lista: [
+        { f: 'Vad är Lilla Kritan?', s: n => `Lilla Kritan är en svensk YouTube-kanal med tecknade barnsånger och sagor för barn 1–4 år. En krita ritar, och teckningen vaknar till liv. Kanalen görs av Sanna Granqvist och har ${n} videor utöver de korta klippen. Allt går att se gratis på YouTube och på lillakritan.se.` },
+        { f: 'Finns det lugna barnprogram på svenska för små barn?', s: 'Ja. Lilla Kritans vardagssagor är berättelser på svenska i lugnt tempo, 3–5 minuter långa. En berättare pratar med ett djur i taget, meningarna är korta och det finns pauser där barnet hinner svara. Inget är läskigt.', v: ['3x3jkDgNNTs', 'jqqfrSXKnsA', 'm8vnWgYNNVU'] },
+        { f: 'Finns det en barnvideo på svenska om att gå på pottan?', s: 'Ja. I Kaninen går på pottan från Lilla Kritan kissar kaninen i pottan, och barnet hjälper till att hitta toarullen. Sedan spolar kaninen och tvättar tassarna. Videon är 4 minuter och går bra att se tillsammans när ni pottränar.', v: ['1lJI3nMl3jk'] },
+        { f: 'Vilken sång kan vi spela när barnet ska borsta tänderna?', s: 'Lilla Kritan har flera tandborstsånger på svenska, 2–3 minuter långa, som barnet kan borsta till. Det finns en med katten, kaninen och pandan, en med dinosaurier och en från bondgården.', v: ['TV9IVLGtR6w', 'IwpsFBglFiU', 'CQJ6o1uZojE'] },
+        { f: 'Hur förbereder man ett litet barn för läkaren eller tandläkaren?', s: 'Ett sätt är att titta på en saga om besöket i förväg och prata om vad som händer. Lilla Kritan har en saga där kaninen går till doktorn och en där kaninen går till tandläkaren. Båda är på svenska och knappt 5 minuter långa.', v: ['kihH0sYVS30', '5tLmreNCAJQ'] },
+        { f: 'Finns det korta godnattsagor på svenska att titta på?', s: 'Ja. Lilla Kritan har korta godnattsagor där ett djur gör sig redo för natten och barnet hjälper till att hitta nallen. De är ungefär 4 minuter långa.', v: ['PLi6DDMyiGw', 'L_FBP0kAXxw'] },
+        { f: 'Hur kan barn lära sig färgerna på svenska?', s: 'Öva på en färg i taget och leta efter den hemma. Lilla Kritan har en egen sång för varje färg, till exempel röda, blå och gula sången. Alla färgsångerna finns också samlade i en video på 36 minuter.', v: ['EFhrcqzz7-Q', 'jjcVXJgd1Hk', 'u9iVuheMvVs'] },
+        { f: 'Finns det videor på svenska om alfabetet för små barn?', s: 'Ja. Kritans ABC är Lilla Kritans serie om alfabetet, med en kort berättelse för varje bokstav. Avsnitten är 4–5 minuter, och det finns samlingar på 23 minuter med bokstäverna A till D och E till H.', v: ['VrvVvaZdgXY', '8cbpPkPwwLY', 'UTlRpKsys6c'] },
+        { f: 'Finns Lilla Kritan på andra språk?', s: 'Ja. Lilla Kritan heter Tiny Crayon TV på engelska, Kleine Kreide på tyska och Mała Kredka på polska. Varje språk har en egen YouTube-kanal.' },
+      ],
+    },
+
     // 404
     finnsInteTitel: 'Sidan finns inte – Lilla Kritan',
     finnsInteBesk: 'Sidan finns inte.',
@@ -136,7 +155,7 @@ export default {
     // språk och namn
     lang: 'en', ogLocale: 'en_US', datumSprak: 'en-US',
     namn: 'Tiny Crayon TV', logoOrd: 'TINY CRAYON',
-    vagar: { videor: 'videos/', korta: 'short-clips/', om: 'about/', tema: 'category/', video: 'video/', mixar: 'mixes' },
+    vagar: { videor: 'videos/', korta: 'short-clips/', om: 'about/', fragor: 'questions/', tema: 'category/', video: 'video/', mixar: 'mixes' },
 
     // text och data till sidor
     titeldelar: delaVidEmoji,
@@ -231,6 +250,23 @@ export default {
     omSidan: 'About this site',
     omSidanText: 'There are no ads and no tracking cookies here. The videos are on YouTube and only load when you tap one.',
     paYoutube: 'Tiny Crayon TV on YouTube',
+
+    // questions and answers: complete answers that can be quoted on their own. v = videos shown under the answer
+    fragor: {
+      lank: 'Questions and answers',
+      titel: 'Questions and Answers for Parents | Tiny Crayon TV',
+      besk: 'What is Tiny Crayon TV, who is it for, and which videos help with potty time, brushing teeth, doctor visits, bedtime and colors?',
+      ingress: 'Short answers about Tiny Crayon TV, and which videos to pick when you are practicing something at home.',
+      lista: [
+        { f: 'What is Tiny Crayon TV?', s: n => `Tiny Crayon TV is a YouTube channel with slow paced crayon cartoons, songs and stories for toddlers. A crayon draws, and the picture comes to life. It is made by Sanna Granqvist, has ${n} videos besides the short clips, and is the English version of the Swedish channel Lilla Kritan. Everything is free to watch on YouTube.` },
+        { f: 'What are some low stimulation videos for toddlers?', s: 'Little Animal Stories from Tiny Crayon TV are slow paced, low stimulation stories for toddlers, about 5 minutes each. One narrator talks to one animal at a time, the sentences are short, and there are pauses for your child to answer. Nothing is scary.', v: ['T1L-EES9ZzI', 'oXKGuNs_C7o', '-XspU0_5JYg'] },
+        { f: 'Is there a potty training video for toddlers?', s: 'Yes. In Potty Time with the Bunny from Tiny Crayon TV, the bunny uses the potty and your child helps find the toilet paper. It is a 5 minute story you can watch together while you are potty training.', v: ['5ktW2zuB7Ls', 'XiKEpjekE1I'] },
+        { f: 'What can we watch while brushing teeth?', s: 'Tiny Crayon TV has a toothbrushing song with dinosaurs that lasts two and a half minutes, so your toddler can brush along. There is also a story where the fox brushes its teeth.', v: ['a72-ZAC9Fpg', '0UNggw9j9vM'] },
+        { f: 'How do I prepare my toddler for a doctor visit?', s: 'One way is to watch a story about the visit beforehand and talk about what happens. In Doctor Visit with the Bunny from Tiny Crayon TV, the bunny goes to the doctor. The story is 6 minutes long.', v: ['2t_pGhvv33g'] },
+        { f: 'Is there a short bedtime story video for toddlers?', s: 'Yes. In Bedtime with the Zebra from Tiny Crayon TV, the zebra gets ready for bed and your child helps find the teddy. It is a slow paced story, about 5 minutes long.', v: ['ipRRDBWUlA8'] },
+        { f: 'How can toddlers learn colors?', s: 'Practice one color at a time and look for it around the house. Tiny Crayon TV has a separate song for each color, such as pink, green and brown, and a 24 minute video with several color songs in a row.', v: ['WMbwcv4m798', 'WUNGVpNaPK8', 'Q-CUuaC9X6s'] },
+      ],
+    },
 
     // 404 (används bara om sajten ligger i domänens rot)
     finnsInteTitel: 'Page not found – Tiny Crayon TV',
