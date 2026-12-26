@@ -20,7 +20,7 @@ Läget 2026-12-26 och vad som återstår. Målet: att ChatGPT, Gemini, Perplexit
 
 ## Kvar, viktigast först
 
-1. **Bing Webmaster Tools**: logga in och importera lillakritan.se från Google Search Console. Google är klart 2026-12-26: ägarskapet verifierat med `statiskt/googlec8a31b5c475e2071.html` (ta inte bort filen), fyra sajtkartor inskickade och indexering begärd för frågesidorna.
+1. **Följ sökdatan.** Google Search Console och Bing Webmaster Tools är klara 2026-12-26 (ta inte bort `statiskt/googlec8a31b5c475e2071.html` eller `bing` i `sajt.json`). Bings rapport AI Performance visar hur ofta Copilot använder sajten: 0 gånger den 26 december. Länkarna finns på fliken Statistik på feedbacksidan.
 2. **En rad i varje videobeskrivning**, nya och gamla:
    - `Lilla Kritan är tecknade barnsånger och sagor på svenska för barn 1–4 år. Alla videor: https://lillakritan.se`
    - `Tiny Crayon TV makes slow paced cartoons and songs for toddlers. All videos: https://lillakritan.se/en/`
