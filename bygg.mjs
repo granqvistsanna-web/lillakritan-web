@@ -197,7 +197,7 @@ function sida({ sokvag, titel, beskrivning, innehall, ogbild, jsonld, andrad }) 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(titel)}</title>
 <meta name="description" content="${esc(kortare(beskrivning))}">
-<link rel="canonical" href="${url}">${sokvag === '' ? '\n' + SAJTER.map(s => `<link rel="alternate" hreflang="${s.sprak}" href="${s.url}">`).join('') : ''}
+<link rel="canonical" href="${url}">${sokvag === '' && S.bing ? `\n<meta name="msvalidate.01" content="${S.bing}">` : ''}${sokvag === '' ? '\n' + SAJTER.map(s => `<link rel="alternate" hreflang="${s.sprak}" href="${s.url}">`).join('') : ''}
 <meta property="og:type" content="website"><meta property="og:site_name" content="${L.namn}"><meta property="og:locale" content="${L.ogLocale}">
 <meta property="og:title" content="${esc(titel)}"><meta property="og:description" content="${esc(kortare(beskrivning))}"><meta property="og:url" content="${url}">
 ${(ogbild ||= langa[0]?.id) ? `<meta property="og:image" content="${S.url}bilder/${ogbild}.jpg"><meta property="og:image:alt" content="${esc(titel)}"><meta name="twitter:card" content="summary_large_image">` : ''}

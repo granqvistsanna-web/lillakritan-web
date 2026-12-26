@@ -6,7 +6,7 @@ Läget 2026-12-26 och vad som återstår. Målet: att ChatGPT, Gemini, Perplexit
 
 - Fem webbsökningar (varumärket på svenska och engelska samt allmänna föräldrafrågor) gav varken lillakritan.se eller YouTube-kanalen. Den enda träffen på namnet var GitHub-repot `Lilla-kritan`. Sökverktyget är inriktat på USA, så kontrollera själv i Google.
 - 0 av 395 videobeskrivningar på de fyra kanalerna nämner lillakritan.se (sparad kanaldata 25–26 december).
-- Domänen har ingen DNS-post för Google Search Console. Den kan vara verifierad på annat sätt.
+- Startsidan är indexerad i Google (Search Console, 26 december).
 
 ## Vad som spelar roll
 
@@ -20,7 +20,7 @@ Läget 2026-12-26 och vad som återstår. Målet: att ChatGPT, Gemini, Perplexit
 
 ## Kvar, viktigast först
 
-1. **Google Search Console** och **Bing Webmaster Tools**: lägg till lillakritan.se, skicka in `sitemap.xml` (och `en/`, `de/`, `pl/`), begär indexering av startsidan, `/om/` och `/fragor/`.
+1. **Bing Webmaster Tools**: logga in och importera lillakritan.se från Google Search Console. Google är klart 2026-12-26: ägarskapet verifierat med `statiskt/googlec8a31b5c475e2071.html` (ta inte bort filen), fyra sajtkartor inskickade och indexering begärd för frågesidorna.
 2. **En rad i varje videobeskrivning**, nya och gamla:
    - `Lilla Kritan är tecknade barnsånger och sagor på svenska för barn 1–4 år. Alla videor: https://lillakritan.se`
    - `Tiny Crayon TV makes slow paced cartoons and songs for toddlers. All videos: https://lillakritan.se/en/`

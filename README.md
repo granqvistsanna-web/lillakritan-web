@@ -29,6 +29,7 @@ Samma bygge gör en sajt per systerkanal:
 | Fält | Vad |
 |---|---|
 | `url` | Sajtens adress. Byts till `https://lillakritan.se/` när domänen är kopplad (då skrivs `CNAME` av sig själv). |
+| `bing` | Koden som visar Bing Webmaster Tools att sajten är din. Ta inte bort den. Googles motsvarighet är `statiskt/google….html`. |
 | `startsida` | Spellist-id:n som får stora kort på startsidan och står först i menyn, i den ordningen. |
 | `filter` | Spellistor som blir filterknappar på "Alla videor". |
 | `dolda` | Spellistor som inte ska bli egna sidor (t.ex. "alla avsnitt"). |
