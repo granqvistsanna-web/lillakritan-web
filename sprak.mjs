@@ -1,4 +1,17 @@
 // Alla texter och språkberoende värden per språk. Välj med "sprak" i konfigurationen (standard "sv").
+// YouTube-titel i delar: hashtaggar bort, och en emoji mitt i en del delar som "|" ("Color Songs! 🌈 Learn Colors …")
+const delaVidEmoji = t => t.replace(/(^|\s)#\S+/g, '').split(/\||(?<=\S)\s*[\p{Extended_Pictographic}\uFE0F\u200D]+\s*(?=\S)/u);
+// polskan har tre former: 1 film, 2–4 filmy (inte 12–14), 5 filmów
+const filmow = n => `${n} ${n === 1 ? 'film' : n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? 'filmy' : 'filmów'}`;
+
+// Alla sajter: hreflang och språklänkarna i menyn, sidfoten och på Om-sidan
+export const SAJTER = [
+  { sprak: 'sv', ord: 'Svenska', namn: 'Lilla Kritan', url: 'https://lillakritan.se/' },
+  { sprak: 'en', ord: 'English', namn: 'Tiny Crayon TV', url: 'https://lillakritan.se/en/' },
+  { sprak: 'de', ord: 'Deutsch', namn: 'Kleine Kreide', url: 'https://lillakritan.se/de/' },
+  { sprak: 'pl', ord: 'Polski', namn: 'Mała Kredka', url: 'https://lillakritan.se/pl/' },
+];
+
 export default {
   sv: {
     // språk och namn
@@ -25,10 +38,9 @@ export default {
     menyRubrik: 'Vad vill ni titta på?',
     flerKategorier: 'Fler kategorier',
     mer: 'Mer',
-    syskon: 'På engelska (Tiny Crayon TV)',
     sidfot: 'Barnsånger och sagor för barn 1–4 år.',
     prenumereraYoutube: 'Prenumerera på YouTube',
-    syskonSidfot: 'På engelska: Tiny Crayon TV', sidfotMeny: 'Sidfot',
+    sidfotMeny: 'Sidfot',
     om: 'Om Lilla Kritan',
     ingenReklam: 'Sidan har ingen reklam och inga spårningscookies.',
     tvLage: 'TV-läge', stangTv: 'Stäng TV-läget', stangVideon: 'Stäng videon',
@@ -102,7 +114,7 @@ export default {
     omAlderTips: 'Titta gärna tillsammans. Fråga vad kritan ritar, sjung med och peka på det ni ser.',
     omVem: 'Vem gör Lilla Kritan?',
     omVemText: 'Lilla Kritan görs av Sanna Granqvist. Sångerna och berättelserna är egna och skrivna för kanalen.',
-    omSyskon: 'Lilla Kritan finns också på engelska: Tiny Crayon TV.',
+    omSyskon: 'Lilla Kritan finns också på andra språk:',
     kontakt: 'Kontakt',
     kontaktText: 'Har du en fråga, en idé eller har du hittat något som är fel? Skriv till',
     omSidan: 'Om sidan',
@@ -127,8 +139,7 @@ export default {
     vagar: { videor: 'videos/', korta: 'short-clips/', om: 'about/', tema: 'category/', video: 'video/', mixar: 'mixes' },
 
     // text och data till sidor
-    // hashtaggar bort, och en emoji mitt i en del delar som "|" ("Color Songs! 🌈 Learn Colors …")
-    titeldelar: t => t.replace(/(^|\s)#\S+/g, '').split(/\||(?<=\S)\s*[\p{Extended_Pictographic}\uFE0F\u200D]+\s*(?=\S)/u),
+    titeldelar: delaVidEmoji,
     min: n => `${n} min`,
     mixarTitel: 'Mixes – long videos', mixarNamn: 'Mixes',
     mixarText: 'Long videos with many songs and stories in a row.',
@@ -146,10 +157,9 @@ export default {
     menyRubrik: 'What would you like to watch?',
     flerKategorier: 'More categories',
     mer: 'More',
-    syskon: 'In Swedish (Lilla Kritan)',
     sidfot: 'Songs and stories for toddlers.',
     prenumereraYoutube: 'Subscribe on YouTube',
-    syskonSidfot: 'In Swedish: Lilla Kritan', sidfotMeny: 'Footer',
+    sidfotMeny: 'Footer',
     om: 'About Tiny Crayon TV',
     ingenReklam: 'This site has no ads and no tracking cookies.',
     tvLage: 'TV mode', stangTv: 'Close TV mode', stangVideon: 'Close the video',
@@ -215,7 +225,7 @@ export default {
     omAlderTips: 'Watch together when you can. Ask what the crayon is drawing, sing along and point at what you see.',
     omVem: 'Who makes Tiny Crayon TV?',
     omVemText: 'Tiny Crayon TV is made by Sanna Granqvist. The songs and stories are our own, written for the channel.',
-    omSyskon: 'It is the English version of the Swedish channel Lilla Kritan.',
+    omSyskon: 'It is the English version of the Swedish channel Lilla Kritan. The crayon speaks other languages too:',
     kontakt: 'Contact',
     kontaktText: 'Questions, ideas, or something that looks wrong? Write to',
     omSidan: 'About this site',
@@ -230,5 +240,228 @@ export default {
 
     // sajt.js (window.ORD); spela är prefixet i spelarknappens aria-label
     js: { stang: 'Close', meny: 'Menu', tvTitel: 'Tiny Crayon TV in TV mode', spela: 'Play ', dag: 'day', dagar: 'days', timme: 'hour', timmar: 'hours', minut: 'minute', minuter: 'minutes' },
+  },
+
+  // Kleine Kreide. Inga sånger på kanalen än, så texterna säger berättelser och gissningslekar. Tilltal "ihr", aldrig "Sie".
+  de: {
+    // språk och namn
+    lang: 'de', ogLocale: 'de_DE', datumSprak: 'de-DE',
+    namn: 'Kleine Kreide', logoOrd: 'KLEINE KREIDE',
+    vagar: { videor: 'videos/', korta: 'kurze-clips/', om: 'ueber-uns/', tema: 'kategorie/', video: 'video/', mixar: 'mixe' },
+
+    // text och data till sidor
+    titeldelar: delaVidEmoji,
+    min: n => `${n} Min.`,
+    mixarTitel: 'Mixe – lange Videos', mixarNamn: 'Mixe',
+    mixarText: 'Lange Videos mit mehreren Geschichten hintereinander.',
+
+    // bitar: kort, sidhuvud, meny, sidfot och spelare
+    nytt: 'Neu!',
+    antal: n => `${n} ${n === 1 ? 'Video' : 'Videos'}`,
+    prenumerera: 'Abonnieren',
+    spelaAlla: 'Alle Videos abspielen',
+    hoppa: 'Zum Inhalt springen',
+    startsidan: 'Kleine Kreide, Startseite',
+    huvudmeny: 'Hauptmenü',
+    allaVideor: 'Alle Videos', kortaKlipp: 'Kurze Clips', foraldrar: 'Für Eltern',
+    teman: 'Kategorien',
+    menyRubrik: 'Was möchtet ihr anschauen?',
+    flerKategorier: 'Weitere Kategorien',
+    mer: 'Mehr',
+    sidfot: 'Gezeichnete Geschichten für kleine Kinder.',
+    prenumereraYoutube: 'Auf YouTube abonnieren',
+    sidfotMeny: 'Fußzeile',
+    om: 'Über Kleine Kreide',
+    ingenReklam: 'Auf dieser Seite gibt es keine Werbung und keine Tracking-Cookies.',
+    tvLage: 'TV-Modus', stangTv: 'TV-Modus schließen', stangVideon: 'Video schließen',
+    nastaVideo: 'Nächstes Video', merOmVideon: 'Mehr zum Video',
+    laddar: 'Das Video wird geladen',
+
+    // föräldrarutan
+    foraldrarText: 'Hier gibt es keine Werbung und keine Tracking-Cookies. Die Videos liegen auf YouTube und werden erst geladen, wenn ihr eines antippt.',
+    youtubeKanalen: 'Der YouTube-Kanal',
+
+    // startsidan
+    startTitel: 'Geschichten und Zeichentrick für Kleinkinder | Kleine Kreide',
+    startBesk: 'Gezeichnete Geschichten für kleine Kinder von etwa 1 bis 4 Jahren: baden, Zähne putzen, Tiere auf dem Bauernhof und Ratespiele. Keine Werbung auf der Seite.',
+    rubrik: 'Gezeichnete Geschichten für', rubrikUnderstruken: 'die Kleinsten',
+    ingress: 'Ein Malstift malt, und das Bild wird lebendig. Besucht die Tiere, blättert im Pop-up-Buch und ratet, was der Malstift malt.',
+    spelaSenaste: 'Neuestes Video abspielen',
+    kategorier: 'Kategorien',
+    kategorierText: 'Wählt eine Kategorie und seht alle Videos dazu.',
+    nyaVideor: 'Neue Videos',
+    nyastForst: 'Die neuesten zuerst.',
+    seAllaVideor: 'Alle Videos ansehen',
+    kortaText: 'Clips unter einer Minute: Ratet mit, was der Malstift malt.',
+    seAllaKorta: 'Alle kurzen Clips ansehen',
+
+    // alla videor
+    videorTitel: 'Alle Videos – Kleine Kreide',
+    videorBesk: n => `Alle ${n} Videos von Kleine Kreide: gezeichnete Geschichten für kleine Kinder, die neuesten zuerst.`,
+    videorText: 'Die neuesten zuerst. Tippt auf eine Kategorie, um nur diese Videos zu sehen.',
+    visaTema: 'Kategorie anzeigen', alla: 'Alle',
+
+    // korta klipp
+    kortaTitel: 'Kurze Clips – Kleine Kreide',
+    kortaBesk: 'Kurze Ratespiele für Kleinkinder: Der Malstift malt, Strich für Strich, und ihr ratet mit.',
+
+    // tema
+    temaBesk: (titel, n) => `${titel}: ${n} ${n === 1 ? 'Video' : 'Videos'} von Kleine Kreide für kleine Kinder.`,
+
+    // video: emojin i titeln blir ett ord efter frågan i "ritar"
+    ritar: 'Was malt der Malstift',
+    svar: { '🐿': 'Das Eichhörnchen', '🦔': 'Den Igel', '🐝': 'Die Biene', '🦉': 'Die Eule', '🐭': 'Die Maus', '🐸': 'Den Frosch', '🐖': 'Das Schwein', '⚽': 'Den Ball', '☀': 'Die Sonne', '🚗': 'Das Auto', '🐄': 'Die Kuh', '⛵': 'Das Boot',
+      '🍦': 'Das Eis', '⛄': 'Den Schneemann', '🚜': 'Den Traktor', '🐶': 'Den Hund', '⚖': 'Die Wippe', '🚲': 'Das Fahrrad', '🐱': 'Die Katze', '🪏': 'Die Schaufel', '✈': 'Das Flugzeug', '🦆': 'Die Ente',
+      '🏖': 'Den Sandkasten', '🐔': 'Das Huhn', '🪣': 'Den Eimer', '🚂': 'Den Zug', '🐴': 'Das Pferd', '🛝': 'Die Rutsche', '🚒': 'Das Feuerwehrauto', '🐑': 'Das Schaf', '🌳': 'Die Schaukel', '🚌': 'Den Bus',
+      '🍁': 'Das Blatt', '🍂': 'Das Blatt', '🌷': 'Die Blume', '🌸': 'Die Blume', '🌼': 'Die Blume' },
+    kort: ' (kurz)',
+    videoBesk: (namn, under) => `${namn}${under ? ' – ' + under : ''}. Ein Video von Kleine Kreide für kleine Kinder.`,
+    spelasFran: 'Das Video wird über YouTube abgespielt, wenn ihr es antippt.',
+    forBarn: 'Für kleine Kinder',
+    sePaYoutube: 'Auf YouTube ansehen',
+    merFran: namn => `Mehr aus „${namn}“`,
+    flerVideor: 'Weitere Videos',
+
+    // om
+    omTitel: 'Über Kleine Kreide – für Eltern',
+    omBesk: 'Kleine Kreide macht gezeichnete Geschichten für kleine Kinder von etwa 1 bis 4 Jahren. Wie die Videos entstehen, wer sie macht und wie ihr uns erreicht.',
+    omIngress: 'Kleine Kreide macht gezeichnete Geschichten für kleine Kinder von etwa 1 bis 4 Jahren.',
+    omText: 'Ein Malstift malt, und das Bild wird lebendig. Die kleinen Tiere baden, putzen sich die Zähne und spielen, im Pop-up-Buch gibt es Jahreszeiten und einen Bauernhof zu entdecken, und in den kurzen Clips raten die Kinder, was der Malstift malt.',
+    omAlder: 'Für kleine Kinder gemacht',
+    omAlderPunkter: [
+      'Es passiert immer nur eine Sache auf einmal. Die Sätze sind kurz, und die Wörter kommen immer wieder.',
+      'Es gibt Pausen, in denen euer Kind antworten, mitzählen und winken kann.',
+      'Nichts ist gruselig. Wenn etwas schwierig wird, hilft der Malstift oder ein Freund.',
+      'Die meisten Geschichten dauern 4 bis 7 Minuten. Die Mixe sind länger, etwa 25 Minuten.',
+      'Alle Geschichten sind selbst ausgedacht.',
+    ],
+    omAlderTips: 'Schaut am besten zusammen. Fragt, was der Malstift malt, zählt mit und zeigt auf das, was ihr seht.',
+    omVem: 'Wer macht Kleine Kreide?',
+    omVemText: 'Kleine Kreide wird von Sanna Granqvist gemacht. Die Geschichten sind selbst ausgedacht und für den Kanal geschrieben.',
+    omSyskon: 'Kleine Kreide ist die deutsche Version des schwedischen Kanals Lilla Kritan. Den Kanal gibt es auch in anderen Sprachen:',
+    kontakt: 'Kontakt',
+    kontaktText: 'Habt ihr eine Frage oder eine Idee, oder ist euch ein Fehler aufgefallen? Schreibt an',
+    omSidan: 'Über diese Seite',
+    omSidanText: 'Hier gibt es keine Werbung und keine Tracking-Cookies. Die Videos liegen auf YouTube und werden erst geladen, wenn ihr eines antippt.',
+    paYoutube: 'Kleine Kreide auf YouTube',
+
+    // 404 (används bara om sajten ligger i domänens rot)
+    finnsInteTitel: 'Seite nicht gefunden – Kleine Kreide',
+    finnsInteBesk: 'Seite nicht gefunden.',
+    finnsInteRubrik: 'Huch, diese Seite gibt es nicht',
+    finnsInteText: 'Vielleicht wurde sie wegradiert. Wählt hier unten eine Kategorie.',
+
+    // sajt.js (window.ORD); spela är prefixet i spelarknappens aria-label
+    js: { stang: 'Schließen', meny: 'Menü', tvTitel: 'Kleine Kreide im TV-Modus', spela: 'Abspielen: ' },
+  },
+
+  // Mała Kredka. Inga sånger, mixar eller korta klipp på kanalen än (korta klipp får sin sida när det första kommer).
+  pl: {
+    // språk och namn
+    lang: 'pl', ogLocale: 'pl_PL', datumSprak: 'pl-PL',
+    namn: 'Mała Kredka', logoOrd: 'MAŁA KREDKA',
+    vagar: { videor: 'filmy/', korta: 'krotkie-filmy/', om: 'o-nas/', tema: 'kategoria/', video: 'film/', mixar: 'skladanki' },
+
+    // text och data till sidor
+    // alla sagor slutar på samma sökfras och alla pussel börjar med samma fråga: bort på korten, så att det som skiljer dem syns
+    titeldelar: t => delaVidEmoji(t).filter(p => p.trim() !== 'Spokojne bajki dla maluchów').map(p => p.replace(/^\s*Zgadnij, co to będzie\?\s*(?=\S)/, '')),
+    min: n => `${n} min`,
+    mixarTitel: 'Składanki – długie filmy', mixarNamn: 'Składanki',
+    mixarText: 'Długie filmy: kilka bajek, jedna po drugiej.',
+
+    // bitar: kort, sidhuvud, meny, sidfot och spelare
+    nytt: 'Nowość!',
+    antal: filmow,
+    prenumerera: 'Subskrybuj',
+    spelaAlla: 'Odtwórz wszystkie filmy',
+    hoppa: 'Przejdź do treści',
+    startsidan: 'Mała Kredka, strona główna',
+    huvudmeny: 'Menu główne',
+    allaVideor: 'Wszystkie filmy', kortaKlipp: 'Krótkie filmy', foraldrar: 'Dla rodziców',
+    teman: 'Kategorie',
+    menyRubrik: 'Co chcecie obejrzeć?',
+    flerKategorier: 'Więcej kategorii',
+    mer: 'Więcej',
+    sidfot: 'Rysowane bajki dla małych dzieci.',
+    prenumereraYoutube: 'Subskrybuj na YouTubie',
+    sidfotMeny: 'Stopka',
+    om: 'O Małej Kredce',
+    ingenReklam: 'Na tej stronie nie ma reklam ani śledzących plików cookie.',
+    tvLage: 'Tryb TV', stangTv: 'Wyjdź z trybu TV', stangVideon: 'Zamknij film',
+    nastaVideo: 'Następny film', merOmVideon: 'Więcej o filmie',
+    laddar: 'Film się wczytuje',
+
+    // föräldrarutan
+    foraldrarText: 'Nie ma tu reklam ani śledzących plików cookie. Filmy są na YouTubie i wczytują się dopiero wtedy, gdy któryś wybierzecie.',
+    youtubeKanalen: 'Kanał na YouTubie',
+
+    // startsidan
+    startTitel: 'Spokojne bajki dla maluchów po polsku | Mała Kredka',
+    startBesk: 'Rysowane bajki dla małych dzieci, mniej więcej od 1 do 4 lat: zwierzątka, pory roku, wieś i układanki. Krótkie zdania i dużo powtórzeń. Strona bez reklam.',
+    rubrik: 'Spokojne bajki dla', rubrikUnderstruken: 'maluchów',
+    ingress: 'Kredka rysuje, a obrazek ożywa. Odwiedźcie zwierzątka, zajrzyjcie do książeczki i zgadnijcie, co powstanie z kawałków układanki.',
+    spelaSenaste: 'Odtwórz najnowszy film',
+    kategorier: 'Kategorie',
+    kategorierText: 'Wybierzcie kategorię, żeby zobaczyć wszystkie filmy, które do niej należą.',
+    nyaVideor: 'Nowe filmy',
+    nyastForst: 'Od najnowszych.',
+    seAllaVideor: 'Zobacz wszystkie filmy',
+    kortaText: 'Filmy krótsze niż minuta: zgadnijcie, co rysuje kredka.',
+    seAllaKorta: 'Zobacz wszystkie krótkie filmy',
+
+    // alla videor
+    videorTitel: 'Wszystkie filmy – Mała Kredka',
+    videorBesk: n => `Wszystkie filmy Małej Kredki (${n}): rysowane bajki i układanki dla małych dzieci, od najnowszych.`,
+    videorText: 'Od najnowszych. Wybierzcie kategorię, żeby zobaczyć tylko filmy z tej kategorii.',
+    visaTema: 'Pokaż kategorię', alla: 'Wszystkie',
+
+    // korta klipp
+    kortaTitel: 'Krótkie filmy – Mała Kredka',
+    kortaBesk: 'Krótkie zgadywanki dla maluchów: kredka rysuje kreska po kresce, a dzieci zgadują, co to będzie.',
+
+    // tema
+    temaBesk: (titel, n) => `${titel}: ${filmow(n)} Małej Kredki dla małych dzieci.`,
+
+    // video: svaren till "Vad ritar kritan?" skrivs när de första polska klippen är ute (bygget varnar för lika titlar)
+    ritar: 'Co rysuje kredka', svar: {},
+    kort: ' (krótki film)',
+    videoBesk: (namn, under) => `${namn}${under ? ' – ' + under : ''}. Film Małej Kredki dla małych dzieci.`,
+    spelasFran: 'Film odtwarza się z YouTube’a, gdy go wybierzecie.',
+    forBarn: 'Dla małych dzieci',
+    sePaYoutube: 'Obejrzyj na YouTubie',
+    merFran: namn => `Więcej z kategorii „${namn}”`,
+    flerVideor: 'Więcej filmów',
+
+    // om
+    omTitel: 'O Małej Kredce – dla rodziców',
+    omBesk: 'Mała Kredka to rysowane bajki dla dzieci mniej więcej od 1 do 4 lat. Jak powstają filmy dla najmłodszych, kto je tworzy i jak się z nami skontaktować.',
+    omIngress: 'Mała Kredka to rysowane bajki dla małych dzieci, mniej więcej od 1 do 4 lat.',
+    omText: 'Kredka rysuje, a obrazek ożywa. Zwierzątka jedzą, kąpią się i bawią, w książeczce czekają pory roku i wiejska zagroda, a w układankach dzieci zgadują, co powstanie z kawałków.',
+    omAlder: 'Dla małych dzieci',
+    omAlderPunkter: [
+      'Zawsze dzieje się tylko jedna rzecz naraz. Zdania są krótkie, a słowa często się powtarzają.',
+      'Są przerwy, w których dziecko może odpowiedzieć, policzyć i pomachać.',
+      'Nic tu nie jest straszne. Gdy coś jest trudne, pomaga kredka albo przyjaciele.',
+      'Większość bajek trwa od 4 do 7 minut.',
+      'Wszystkie historie są autorskie.',
+    ],
+    omAlderTips: 'Najlepiej oglądać razem. Zapytajcie, co rysuje kredka, liczcie na głos i pokazujcie palcem to, co widzicie.',
+    omVem: 'Kto tworzy Małą Kredkę?',
+    omVemText: 'Małą Kredkę tworzy Sanna Granqvist. Historie są autorskie i napisane specjalnie dla tego kanału.',
+    omSyskon: 'Mała Kredka to polska wersja szwedzkiego kanału Lilla Kritan. Są też inne wersje językowe:',
+    kontakt: 'Kontakt',
+    kontaktText: 'Macie pytanie, pomysł albo widzicie jakiś błąd? Napiszcie na adres',
+    omSidan: 'O tej stronie',
+    omSidanText: 'Nie ma tu reklam ani śledzących plików cookie. Filmy są na YouTubie i wczytują się dopiero wtedy, gdy któryś wybierzecie.',
+    paYoutube: 'Mała Kredka na YouTubie',
+
+    // 404 (används bara om sajten ligger i domänens rot)
+    finnsInteTitel: 'Nie ma takiej strony – Mała Kredka',
+    finnsInteBesk: 'Nie ma takiej strony.',
+    finnsInteRubrik: 'Ojej, nie ma takiej strony',
+    finnsInteText: 'Może ktoś ją wymazał gumką. Wybierzcie kategorię poniżej.',
+
+    // sajt.js (window.ORD); spela är prefixet i spelarknappens aria-label
+    js: { stang: 'Zamknij', meny: 'Menu', tvTitel: 'Mała Kredka w trybie TV', spela: 'Odtwórz: ' },
   },
 };

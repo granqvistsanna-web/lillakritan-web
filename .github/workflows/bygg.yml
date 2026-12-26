@@ -30,9 +30,9 @@ jobs:
       - name: cwebp, krymper klippens bilder (utan den används YouTubes stora)
         run: sudo apt-get install -y -qq webp || true
       - name: Hämta från YouTube och bygg
-        run: node bygg.mjs && node bygg.mjs sajt.en.json   # svenska först (tömmer docs/), sedan engelska i docs/en/
+        run: node bygg.mjs && node bygg.mjs sajt.en.json && node bygg.mjs sajt.de.json && node bygg.mjs sajt.pl.json   # svenska först (tömmer docs/), sedan docs/en/, docs/de/ och docs/pl/
         env:
-          YT_API_KEY: ${{ secrets.YT_API_KEY }}   # en nyckel läser båda kanalerna; saknas den byggs sajterna från data/
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}   # en nyckel läser alla kanalerna; saknas den byggs sajterna från data/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

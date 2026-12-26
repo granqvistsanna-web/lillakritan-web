@@ -1,14 +1,16 @@
 // Bygger lillakritan.se: hämtar kanalen från YouTube och skriver statiska sidor i docs/.
 //   YT_API_KEY=… node bygg.mjs   hämtar färskt och sparar data/youtube.json
 //   node bygg.mjs                bygger från data/youtube.json (utan nyckel)
-//   node bygg.mjs sajt.en.json   engelska sajten (Tiny Crayon TV) i docs/en/; "sprak" väljer texter i sprak.mjs. Kör den svenska först, den tömmer docs/.
+//   node bygg.mjs sajt.en.json   engelska sajten (Tiny Crayon TV) i docs/en/, likadant sajt.de.json (Kleine Kreide) och sajt.pl.json (Mała Kredka);
+//                                "sprak" väljer texter i sprak.mjs. Kör den svenska först, den tömmer docs/.
 // Inga beroenden. Teman = kanalens spellistor; sajt.json väljer bara vilka som syns var.
 import fs from 'node:fs/promises';
 import { execFile } from 'node:child_process';
-import SPRAK from './sprak.mjs';
+import SPRAK, { SAJTER } from './sprak.mjs';
 
 const S = JSON.parse(await fs.readFile(process.argv[2] || 'sajt.json', 'utf8'));
 const sprak = S.sprak || 'sv', L = SPRAK[sprak];
+const SYSKON = SAJTER.filter(s => s.sprak !== sprak);
 const BAS = new URL(S.url).pathname, UT = 'docs' + BAS.replace(/\/$/, ''), NU = Date.now();
 const DATA = sprak === 'sv' ? 'data/youtube.json' : `data/youtube.${sprak}.json`;
 const NYCKEL = process.env.YT_API_KEY?.trim();   // klistrade nycklar får ofta med ett radbyte
@@ -55,9 +57,11 @@ async function hamta(key) {
 
 // ---------- text ----------
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const rubrik = s => esc(s).replace(/Pop-up-\p{L}+/gu, '<span style="white-space:nowrap">$&</span>');   // bryts inte mitt i ordet
 const utanEmoji = s => s.replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\uFE0F\u200D]/gu, '').replace(/\s+/g, ' ').trim();
 const MELLANEMOJI = /(?<=\S)\s*[\p{Extended_Pictographic}\uFE0F\u200D]+\s*(?=\S)/gu;
-const slug = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const TRANS = { ...(sprak === 'de' && { ä: 'ae', ö: 'oe', ü: 'ue' }), ß: 'ss', ł: 'l' };   // det som NFD inte delar upp rätt
+const slug = s => s.toLowerCase().replace(/[äöüßł]/g, c => TRANS[c] || c).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const stycken = t => t.split(/\n\s*\n/).map(p => p.split('\n').filter(r => !/https?:\/\/|^\s*#|^\s*\d{1,2}:\d\d/.test(r)).join(' ').replace(/(^|\s)#\S+/g, '').trim()).filter(p => p && !/^(kapitel|chapters)\s*:?$/i.test(p));
 const kortare = (t, n = 155) => {
   if (t.length <= n) return t;
@@ -80,11 +84,13 @@ const unik = (s, id, sort = '') => { let u = s || id.toLowerCase(); if (anvanda.
 
 const videor = data.videor.map(v => {
   // En emoji mitt i undertiteln skiljer två led åt på YouTube ("Kaninen har kalas 🐰 Lär dig alfabetet"): här blir den ett tankstreck.
-  const delar = L.titeldelar(v.titel).map((p, i) => utanEmoji(i ? p.replace(/(^|\s)#\S+/g, '').trim().replace(MELLANEMOJI, ' – ') : p)).filter(p => p && !/^(lilla kritan|tiny crayon tv)$/i.test(p));
+  const delar = L.titeldelar(v.titel).map((p, i) => utanEmoji(i ? p.replace(/(^|\s)#\S+/g, '').trim().replace(MELLANEMOJI, ' – ') : p)).filter(p => p && !/^(lilla kritan|tiny crayon tv|kleine kreide|mała kredka)$/i.test(p));
   const ratt = delar[0] || utanEmoji(v.titel);   // adressen görs av det här namnet, så att gamla länkar håller
   return { ...v, ratt, namn: ratt.replace(/(^|\s)#\S+/g, '').trim() || ratt, under: delar.slice(1).join(' – '), text: stycken(v.beskrivning), teman: [] };
 });
-videor.forEach(v => v.sida = `${L.vagar.video}${unik(slug(v.ratt), v.id)}/`);
+// Heter flera videor lika får den första den rena adressen och de andra ett id. Äldst först, så att adresserna inte byter ägare när en ny kommer.
+// Svenska och engelska går nyast först som förut: deras adresser ligger redan ute.
+(['sv', 'en'].includes(sprak) ? videor : videor.toReversed()).forEach(v => v.sida = `${L.vagar.video}${unik(slug(v.ratt), v.id)}/`);
 // Miniatyrer: sparas i .bilder/ (cache) och kopieras in sist, så att sidan inte hämtar något från Google.
 // Sidorna visar WebP (en tredjedel så tung som JPEG), delningsbilden (og:image) är JPEG. Finns ingen WebP visas JPEG.
 // Stående klipp finns bara i 1080×1920 hos YouTube (upp till 450 kB även som WebP), så cwebp krymper dem till 540 px bredd.
@@ -136,7 +142,9 @@ const VERS = { L: ['M14 -168 Q10 -80 14 -4 Q48 -9 84 -2', 86], I: ['M18 -170 Q22
   K: ['M14 -170 Q11 -84 16 0 M88 -168 Q52 -122 20 -82 Q56 -40 92 0', 94], R: ['M14 0 Q12 -86 14 -170 Q90 -178 90 -126 Q88 -86 20 -86 Q58 -44 92 0', 96],
   T: ['M2 -164 Q50 -172 98 -167 M50 -168 Q47 -84 52 0', 100], N: ['M14 0 Q12 -86 14 -170 Q50 -84 86 0 Q83 -86 88 -170', 102],
   Y: ['M4 -170 Q28 -122 50 -86 Q72 -122 96 -170 M50 -86 Q48 -40 51 0', 100], C: ['M90 -150 Q70 -174 46 -170 Q6 -160 6 -86 Q6 -6 50 -2 Q76 0 92 -22', 96],
-  O: ['M50 -170 Q4 -168 6 -86 Q8 -2 50 -2 Q94 -2 94 -86 Q94 -170 50 -168', 100] };
+  O: ['M50 -170 Q4 -168 6 -86 Q8 -2 50 -2 Q94 -2 94 -86 Q94 -170 50 -168', 100],
+  Ł: ['M24 -168 Q20 -80 24 -4 Q58 -9 94 -2 M2 -66 Q28 -84 58 -106', 96], E: ['M14 -170 Q10 -84 14 -4 Q48 -9 84 -2 M16 -166 Q50 -172 84 -167 M16 -86 Q44 -92 72 -87', 86],
+  D: ['M14 0 Q12 -86 14 -170 Q98 -172 98 -86 Q98 0 14 -2', 102], M: ['M10 0 Q12 -86 20 -170 Q40 -112 64 -58 Q88 -112 108 -170 Q115 -86 118 0', 128] };
 // Logotypen som på YouTube-bannern (sångintro v2 i Lilla-kritan: produktion/youtube/sang-intro-v2): gräddvita versaler i krita
 // med röd kant, mörkröd kant nedåt och ljus kant uppåt, och den röda kritan efter namnet.
 const logo = (() => {
@@ -165,13 +173,17 @@ const kort = (v, i = 0) => `<a class="vid" href="${lank(v.sida)}" ${spelData(v)}
 const kortKort = (v, i = 0) => `<a class="vid kort-short" href="${lank(v.sida)}" ${spelData(v)}><span class="thumb"><img src="${bild(v)}" alt="${esc(v.namn)}" loading="lazy" width="270" height="420"></span></a>`;
 const temakort = t => `<a class="tema" href="${lank(t.sida)}" style="${farger(t)}">
   <span class="pic"><img src="${bild(t.omslag)}" alt="" loading="lazy" width="480" height="270"></span>
-  <span class="tema-t">${esc(t.namn)}</span><span class="tema-k">${esc(kortare(forsta(t.text[0] || ''), 90))}</span><span class="antal">${L.antal(t.vids.length)}</span></a>`;
+  <span class="tema-t">${rubrik(t.namn)}</span><span class="tema-k">${esc(kortare(forsta(t.text[0] || ''), 90))}</span><span class="antal">${L.antal(t.vids.length)}</span></a>`;
 const rutnat = (vs, klass = 'rutnat') => `<div class="${klass}">${vs.map(klass === 'shorts' ? kortKort : kort).join('')}</div>`;
 
 const PREN = `<a class="knapp pren" href="${S.youtube}?sub_confirmation=1">${L.prenumerera}</a>`;
 
 // TV-läge: alla långa videor i blandad ordning, i helskärm (sajt.js blandar)
 const TV = `<button class="knapp ghost tv-knapp" type="button" data-tv="${langa.map(v => v.id).join(',')}">${L.spelaAlla}</button>`;
+
+// Systersajterna i menyn, sidfoten och på Om-sidan, var och en på sitt eget språk
+const syskonLank = s => `<a href="${s.url}" hreflang="${s.sprak}" lang="${s.sprak}">${s.ord}: ${s.namn}</a>`;
+const syskonLi = SYSKON.map(s => `<li>${syskonLank(s)}</li>`).join('');
 
 function sida({ sokvag, titel, beskrivning, innehall, ogbild, jsonld, andrad }) {
   const url = S.url + sokvag;
@@ -182,8 +194,7 @@ function sida({ sokvag, titel, beskrivning, innehall, ogbild, jsonld, andrad }) 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(titel)}</title>
 <meta name="description" content="${esc(kortare(beskrivning))}">
-<link rel="canonical" href="${url}">${sokvag === '' && S.syskon ? `
-<link rel="alternate" hreflang="${L.lang}" href="${S.url}"><link rel="alternate" hreflang="${S.syskon.sprak}" href="${S.syskon.url}">` : ''}
+<link rel="canonical" href="${url}">${sokvag === '' ? '\n' + SAJTER.map(s => `<link rel="alternate" hreflang="${s.sprak}" href="${s.url}">`).join('') : ''}
 <meta property="og:type" content="website"><meta property="og:site_name" content="${L.namn}"><meta property="og:locale" content="${L.ogLocale}">
 <meta property="og:title" content="${esc(titel)}"><meta property="og:description" content="${esc(kortare(beskrivning))}"><meta property="og:url" content="${url}">
 ${(ogbild ||= langa[0]?.id) ? `<meta property="og:image" content="${S.url}bilder/${ogbild}.jpg"><meta property="og:image:alt" content="${esc(titel)}"><meta name="twitter:card" content="summary_large_image">` : ''}
@@ -199,7 +210,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 <a class="hoppa" href="#innehall">${L.hoppa}</a>
 <header class="topp wrap">
   <a class="hem" href="${BAS}" aria-label="${L.startsidan}">${logo}</a>
-  <nav class="nav" aria-label="${L.huvudmeny}">${navlank(lank(L.vagar.videor), L.allaVideor, '#e23d36')}${navlank(lank(L.vagar.korta), L.kortaKlipp, '#2f7fd6')}${navlank(lank(L.vagar.om), L.foraldrar, '#5DB85C')}</nav>
+  <nav class="nav" aria-label="${L.huvudmeny}">${navlank(lank(L.vagar.videor), L.allaVideor, '#e23d36')}${korta.length ? navlank(lank(L.vagar.korta), L.kortaKlipp, '#2f7fd6') : ''}${navlank(lank(L.vagar.om), L.foraldrar, '#5DB85C')}</nav>
   ${PREN}
   <button class="menyknapp" aria-expanded="false" aria-controls="meny"><span class="ikon" aria-hidden="true"><i></i><i></i><i></i></span><b>${L.js.meny}</b></button>
 </header>
@@ -207,12 +218,12 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
   <nav class="wrap meny-ruta" aria-label="${L.teman}">
     <div>
       <p class="meny-rubrik">${L.menyRubrik}</p>
-      <ul class="meny-teman">${startteman.map((t, i) => `<li style="--i:${i}"><a href="${lank(t.sida)}" style="${farger(t)}"><span class="pic"><img src="${bild(t.omslag)}" alt="" loading="lazy" width="480" height="270"></span><span class="namn">${esc(t.namn)}</span><span class="antal">${L.antal(t.vids.length)}</span></a></li>`).join('')}</ul>
+      <ul class="meny-teman">${startteman.map((t, i) => `<li style="--i:${i}"><a href="${lank(t.sida)}" style="${farger(t)}"><span class="pic"><img src="${bild(t.omslag)}" alt="" loading="lazy" width="480" height="270"></span><span class="namn">${rubrik(t.namn)}</span><span class="antal">${L.antal(t.vids.length)}</span></a></li>`).join('')}</ul>
     </div>
     <div>
       ${teman.length > startteman.length ? `<p class="meny-rubrik">${L.flerKategorier}</p><ul class="meny-fler">${teman.filter(t => !startteman.includes(t)).map((t, i) => `<li style="--i:${i + startteman.length}"><a href="${lank(t.sida)}">${esc(t.titel)}</a></li>`).join('')}</ul>` : ''}
       <p class="meny-rubrik">${L.mer}</p>
-      <ul class="meny-ovrigt"><li>${TV.replace('knapp ghost tv-knapp', 'tv-knapp')}</li><li><a href="${lank(L.vagar.videor)}">${L.allaVideor}</a></li><li><a href="${lank(L.vagar.om)}">${L.foraldrar}</a></li>${S.syskon ? `<li><a href="${S.syskon.url}" hreflang="${S.syskon.sprak}">${L.syskon}</a></li>` : ''}</ul>
+      <ul class="meny-ovrigt"><li>${TV.replace('knapp ghost tv-knapp', 'tv-knapp')}</li><li><a href="${lank(L.vagar.videor)}">${L.allaVideor}</a></li><li><a href="${lank(L.vagar.om)}">${L.foraldrar}</a></li>${syskonLi}</ul>
     </div>
   </nav>
 </div>
@@ -223,7 +234,7 @@ ${innehall}
   <div>${logo}<p>${L.sidfot}</p></div>
   <nav class="fot-lankar" aria-label="${L.sidfotMeny}">
     <div><p class="fot-rubrik">${L.kategorier}</p><ul>${startteman.filter(t => t.namn.toLowerCase() !== L.kortaKlipp.toLowerCase()).map(t => `<li><a href="${lank(t.sida)}">${esc(t.namn)}</a></li>`).join('')}</ul></div>
-    <div><p class="fot-rubrik">${L.mer}</p><ul><li><a href="${lank(L.vagar.videor)}">${L.allaVideor}</a></li><li><a href="${lank(L.vagar.korta)}">${L.kortaKlipp}</a></li><li><a href="${lank(L.vagar.om)}">${L.om}</a></li>${S.kontakt ? `<li><a href="${lank(L.vagar.om)}#kontakt">${L.kontakt}</a></li>` : ''}${S.syskon ? `<li><a href="${S.syskon.url}" hreflang="${S.syskon.sprak}">${L.syskonSidfot}</a></li>` : ''}<li><a href="${S.youtube}?sub_confirmation=1">${L.prenumereraYoutube}</a></li></ul></div>
+    <div><p class="fot-rubrik">${L.mer}</p><ul><li><a href="${lank(L.vagar.videor)}">${L.allaVideor}</a></li>${korta.length ? `<li><a href="${lank(L.vagar.korta)}">${L.kortaKlipp}</a></li>` : ''}<li><a href="${lank(L.vagar.om)}">${L.om}</a></li>${S.kontakt ? `<li><a href="${lank(L.vagar.om)}#kontakt">${L.kontakt}</a></li>` : ''}${syskonLi}<li><a href="${S.youtube}?sub_confirmation=1">${L.prenumereraYoutube}</a></li></ul></div>
   </nav>
   <p class="liten">© ${ar} ${L.namn}. ${L.ingenReklam}</p>
 </footer>
@@ -309,7 +320,7 @@ sidor.push(sida({
   ${rutnat(langa)}</section>`,
 }));
 
-sidor.push(sida({
+if (korta.length) sidor.push(sida({   // polska kanalen har inga korta klipp än: sidan och länkarna kommer med det första
   sokvag: L.vagar.korta, andrad: korta[0]?.publicerad, titel: L.kortaTitel, beskrivning: L.kortaBesk,
   innehall: `<section><h1>${L.kortaKlipp}</h1><p class="under">${L.kortaText}</p>${rutnat(korta, 'shorts')}</section>`,
 }));
@@ -321,7 +332,7 @@ for (const t of teman) {
     ogbild: t.vids[0].id,
     jsonld: { '@context': 'https://schema.org', '@graph': [{ '@type': 'CollectionPage', name: t.titel, url: S.url + t.sida,
       mainEntity: { '@type': 'ItemList', itemListElement: t.vids.map((v, i) => ({ '@type': 'ListItem', position: i + 1, name: v.namn, url: S.url + v.sida })) } }, smulor([t.titel, t.sida])] },
-    innehall: `<section class="temahuvud" style="${farger(t)}"><h1>${esc(t.titel)}</h1>${t.text.map(p => `<p class="ingress">${esc(p)}</p>`).join('')}</section>
+    innehall: `<section class="temahuvud" style="${farger(t)}"><h1>${rubrik(t.titel)}</h1>${t.text.map(p => `<p class="ingress">${esc(p)}</p>`).join('')}</section>
   <section>${rutnat(t.vids, allaKorta ? 'shorts' : 'rutnat')}</section>
   ${andra.length ? `<section><h2>${L.flerKategorier}</h2><div class="teman">${andra.map(temakort).join('')}</div></section>` : ''}`,
   }));
@@ -376,7 +387,9 @@ sidor.push(sida({
   <ul>${L.omAlderPunkter.map(p => `<li>${p}</li>`).join('')}</ul>
   <p>${L.omAlderTips}</p>
   <h2>${L.omVem}</h2>
-  <p>${L.omVemText}${S.syskon ? ` <a href="${S.syskon.url}" hreflang="${S.syskon.sprak}">${L.omSyskon}</a>` : ''}</p>${S.kontakt ? `
+  <p>${L.omVemText}</p>
+  <p>${L.omSyskon}</p>
+  <ul>${syskonLi}</ul>${S.kontakt ? `
   <h2 id="kontakt">${L.kontakt}</h2>
   <p>${L.kontaktText} <a href="mailto:${S.kontakt}">${S.kontakt}</a>.</p>` : ''}
   <h2>${L.omSidan}</h2>

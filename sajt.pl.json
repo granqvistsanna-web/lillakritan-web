@@ -1,0 +1,26 @@
+{
+  "sprak": "pl",
+  "url": "https://lillakritan.se/pl/",
+  "kanal": "@MalaKredkaBajki",
+  "youtube": "https://www.youtube.com/@MalaKredkaBajki",
+  "kontakt": "lillakritan@gmail.com",
+
+  "startsida": ["PLD2dscaZCzAI", "PLSU_wQduKDg8", "PLVy9OcFg_G1s", "PLWvsGZjlCJb0", "mixar"],
+  "filter": ["PLD2dscaZCzAI", "PLSU_wQduKDg8", "PLVy9OcFg_G1s", "PLWvsGZjlCJb0", "mixar"],
+
+  "titlar": {
+    "PLD2dscaZCzAI": "Bajki w książeczce dla maluchów",
+    "PLSU_wQduKDg8": "Bajki o zwierzątkach dla maluchów",
+    "PLVy9OcFg_G1s": "Zimowe bajki dla dzieci",
+    "PLWvsGZjlCJb0": "Układanki i puzzle dla maluchów",
+    "mixar": "Długie składanki bajek dla maluchów"
+  },
+
+  "texter": {
+    "PLD2dscaZCzAI": "Książeczka się otwiera, a obrazki wyskakują z kartek. W środku czekają pory roku, zwierzęta na wsi i małe przygody. Krótkie zdania, dużo powtórzeń i czas, żeby wszystkiemu się przyjrzeć.",
+    "PLSU_wQduKDg8": "Spokojne bajki o codziennych sprawach małych zwierzątek. Narratorka rozmawia ze zwierzątkiem, ono odpowiada dźwiękami, a dziecko może pomagać.",
+    "PLVy9OcFg_G1s": "Śnieg, lód, gwiazdy i zgubiona rękawiczka. Zimowe bajki dla małych dzieci prosto z książeczki.",
+    "PLWvsGZjlCJb0": "Kawałek po kawałku powstaje obrazek. Pokażcie palcem, powiedzcie, co widzicie, i zgadnijcie, co to będzie!",
+    "mixar": "Długie filmy: kilka bajek, jedna po drugiej. W sam raz, gdy chcecie pooglądać trochę dłużej."
+  }
+}

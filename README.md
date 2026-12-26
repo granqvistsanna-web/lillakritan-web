@@ -8,14 +8,21 @@ Webbplatsen för YouTube-kanalen Lilla Kritan. Statiska sidor som byggs om varje
 - **Teman = spellistorna på YouTube.** Ny spellista → ny temasida. Spellistans beskrivning blir texten på sidan, så skriv den som föräldrar söker.
 - GitHub Action (`.github/workflows/bygg.yml`) bygger och publicerar varje natt, vid push och när man trycker **Run workflow** under Actions.
 
-## Engelska sajten (Tiny Crayon TV)
+## Sajterna på andra språk
 
-Samma bygge gör den engelska sajten på `lillakritan.se/en/` från kanalen `@TinyCrayonTV`:
+Samma bygge gör en sajt per systerkanal:
 
-- `sajt.en.json` är dess `sajt.json` (kanal, spellistor på startsidan, titlar och texter).
-- `sprak.mjs` har alla texter på sidorna, en tabell per språk (`sv`, `en`). Ny text på sajten skrivs där, på båda språken.
-- Samma `YT_API_KEY` läser båda kanalerna. Ingen ny nyckel behövs.
-- Data sparas i `data/youtube.en.json`. Sidorna heter `videos/`, `short-clips/`, `category/…` och `about/`.
+| Sajt | Kanal | Konfiguration |
+|---|---|---|
+| `lillakritan.se/en/` | Tiny Crayon TV, `@TinyCrayonTV` | `sajt.en.json` |
+| `lillakritan.se/de/` | Kleine Kreide, `@KleineKreide` | `sajt.de.json` |
+| `lillakritan.se/pl/` | Mała Kredka, `@MalaKredkaBajki` | `sajt.pl.json` |
+
+- Konfigurationen är sajtens `sajt.json` (kanal, spellistor på startsidan, titlar och texter).
+- `sprak.mjs` har alla texter och sidornas adresser, en tabell per språk. Ny text på sajten skrivs där, på alla fyra språken. Listan `SAJTER` överst ger språklänkarna.
+- Samma `YT_API_KEY` läser alla kanalerna. Ingen ny nyckel behövs. Data sparas i `data/youtube.<språk>.json`.
+- Korta klipp får sin sida och sina länkar först när kanalen har ett (polska har inga än).
+- Fredoka saknar de flesta polska bokstäver. De finns i `typsnitt/fredoka-*-polska.woff2`, hopsatta av Fredokas egna delar.
 
 ## sajt.json
 
@@ -39,11 +46,13 @@ Utan nyckel byggs sajten från `data/youtube.json` (senast sparade data).
 ## Bygga lokalt
 
 ```bash
-node bygg.mjs && node bygg.mjs sajt.en.json
+for s in sajt.json sajt.en.json sajt.de.json sajt.pl.json; do node bygg.mjs $s; done
 ```
+
+Med färsk data från YouTube: kör `export YT_API_KEY=din-nyckel` först.
 
 ```bash
-YT_API_KEY=din-nyckel node bygg.mjs && YT_API_KEY=din-nyckel node bygg.mjs sajt.en.json
+node bygg.mjs sajt.de.json
 ```
 
-Den svenska byggs alltid först: den tömmer `docs/`, och den engelska lägger sig i `docs/en/`.
+Den svenska byggs alltid först: den tömmer `docs/`, och de andra lägger sig i `docs/en/`, `docs/de/` och `docs/pl/`. Den andra raden bygger om bara en av dem.
